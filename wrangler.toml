@@ -1,0 +1,13 @@
+name = "zeuss-shop"
+main = "worker_2.js"
+compatibility_date = "2026-12-02"
+
+[[kv_namespaces]]
+binding = "ZEUSS_KV"
+id = "21d6a3dc29084094abf97f470a61acbe"
+
+[vars]
+BETVIP_TX_URL = "https://betvip-api-txhu.adamzeus28.workers.dev"
+BETVIP_MD5_URL = "https://betvip-api-txmd5.adamzeus28.workers.dev"
+LC79_TX_URL = "https://lc79-api-txhu.adamzeus28.workers.dev"
+LC79_MD5_URL = "https://lc79-api-txmd5.adamzeus28.workers.dev"
