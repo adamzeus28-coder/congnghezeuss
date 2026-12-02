@@ -512,4 +512,9 @@ const HTML_PAGE = `<!DOCTYPE html>
             <input type="tel" id="auth-phone" class="hidden" placeholder="Số điện thoại">
             <input type="email" id="auth-email" class="hidden" placeholder="Địa chỉ Email">
             <input type="password" id="auth-pass" placeholder="Mật khẩu">
-            <button class="btn btn-primary" style="width:
+            <button class="btn btn-primary" style="width:100%;" onclick="handleAuth()">XÁC NHẬN</button>
+            <div class="auth-toggle" id="auth-toggle" onclick="toggleAuth()">Chưa có tài khoản? Đăng ký ngay</div>
+        </div>
+    </div>
+</body>
+</html>`;
