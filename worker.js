@@ -41,10 +41,10 @@ const HTML_PAGE = `<!DOCTYPE html>
 
         .btn {
             padding: 11px 18px; border-radius: 11px; border: none; font-weight: 700;
-            cursor: pointer; transition: all 0.22s ease; font-size: 13.5px;
-            display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+            cursor: pointer; transition: transform 0.18s ease, box-shadow 0.18s ease, opacity 0.18s ease;
+            font-size: 13.5px; display: inline-flex; align-items: center; justify-content: center; gap: 8px;
         }
-        .btn:disabled { opacity: 0.6; cursor: not-allowed; }
+        .btn:disabled { opacity: 0.6; cursor: not-allowed; transform: none !important; }
         .btn-primary {
             background: linear-gradient(135deg, var(--primary), var(--secondary));
             color: #030712; box-shadow: 0 4px 18px rgba(0, 242, 254, 0.28);
@@ -107,7 +107,7 @@ const HTML_PAGE = `<!DOCTYPE html>
         .sidebar {
             position: fixed; top: 0; left: -320px; width: 295px; height: 100vh;
             background: linear-gradient(180deg, #0c1428 0%, #070c1a 100%);
-            z-index: 1000; transition: 0.32s cubic-bezier(0.4, 0, 0.2, 1);
+            z-index: 1000; transition: 0.3s cubic-bezier(0.4, 0, 0.2, 1);
             padding: 20px 15px; border-right: 1px solid var(--border);
             display: flex; flex-direction: column; overflow-y: auto;
         }
@@ -437,7 +437,7 @@ const HTML_PAGE = `<!DOCTYPE html>
 </head>
 <body>
 
-    <audio id="bg-music" loop preload="auto">
+    <audio id="bg-music" loop preload="none">
         <source src="https://www.image2url.com/r2/default/audio/1795778850580-e48d61df-8f5f-4908-82f2-fa6326bdb4a6.mp3" type="audio/mpeg">
     </audio>
 
@@ -675,7 +675,7 @@ const HTML_PAGE = `<!DOCTYPE html>
                 <label>Mã Key VIP của bạn:</label>
                 <input type="text" id="vip-key-input" placeholder="VD: ZEUSS-VIP-XXXXXXXX" style="text-align:center; font-weight:800; letter-spacing:1px; text-transform:uppercase;">
             </div>
-            <button class="btn btn-success" style="width:100%;" onclick="activateVipKey()">
+            <button class="btn btn-success" style="width:100%;" id="btn-activate-key" onclick="activateVipKey()">
                 <i class="fa-solid fa-bolt"></i> KÍCH HOẠT KEY NGAY
             </button>
         </div>
@@ -712,7 +712,7 @@ const HTML_PAGE = `<!DOCTYPE html>
                 </div>
 
                 <div style="margin-top:14px;">
-                    <button class="btn btn-primary" style="width:100%;" onclick="refreshPredictionManual()">
+                    <button class="btn btn-primary" style="width:100%;" id="btn-refresh-pred" onclick="refreshPredictionManual()">
                         <i class="fa-solid fa-rotate"></i> Làm mới dự đoán
                     </button>
                 </div>
@@ -768,7 +768,7 @@ const HTML_PAGE = `<!DOCTYPE html>
                     <label>Nhập lại mật khẩu muốn đổi:</label>
                     <input type="password" id="confirm-new-pass" placeholder="Nhập lại mật khẩu mới">
                 </div>
-                <button class="btn btn-primary" style="width:100%;" onclick="confirmChangePass()"><i class="fa-solid fa-floppy-disk"></i> LƯU MẬT KHẨU</button>
+                <button class="btn btn-primary" style="width:100%;" id="btn-change-pass" onclick="confirmChangePass()"><i class="fa-solid fa-floppy-disk"></i> LƯU MẬT KHẨU</button>
             </div>
         </div>
     </div>
@@ -816,7 +816,7 @@ const HTML_PAGE = `<!DOCTYPE html>
             <div class="form-group">
                 <input type="text" id="giftcode-input" placeholder="Nhập mã Giftcode (VD: ZEUSS2026)" style="text-align:center; text-transform:uppercase; font-weight:800; letter-spacing:1px;">
             </div>
-            <button class="btn btn-primary" style="width:100%;" onclick="redeemGiftcode()"><i class="fa-solid fa-check-circle"></i> NHẬN THƯỞNG NGAY</button>
+            <button class="btn btn-primary" style="width:100%;" id="btn-redeem-gift" onclick="redeemGiftcode()"><i class="fa-solid fa-check-circle"></i> NHẬN THƯỞNG NGAY</button>
         </div>
     </div>
 
@@ -974,7 +974,7 @@ const HTML_PAGE = `<!DOCTYPE html>
     </div>
 
     <script>
-        localStorage.removeItem('zeuss_shop_db_v3');
+        try { localStorage.removeItem('zeuss_shop_db_v3'); } catch (_) {}
 
         var musicStarted = false;
         var bgAudio = document.getElementById('bg-music');
@@ -1019,10 +1019,11 @@ const HTML_PAGE = `<!DOCTYPE html>
             return "Trình duyệt Web";
         }
         function getOrCreateDeviceId() {
-            var devId = localStorage.getItem('zeuss_device_id');
+            var devId = null;
+            try { devId = localStorage.getItem('zeuss_device_id'); } catch (_) {}
             if (!devId) {
                 devId = "ZEUSS-" + Math.random().toString(36).substring(2, 6).toUpperCase() + "-" + Date.now().toString(36).slice(-4).toUpperCase();
-                localStorage.setItem('zeuss_device_id', devId);
+                try { localStorage.setItem('zeuss_device_id', devId); } catch (_) {}
             }
             return devId;
         }
@@ -1046,18 +1047,35 @@ const HTML_PAGE = `<!DOCTYPE html>
         };
 
         var currentUser = null;
-        var sessionToken = localStorage.getItem('zeuss_session_token') || "";
+        var sessionToken = "";
+        try { sessionToken = localStorage.getItem('zeuss_session_token') || ""; } catch (_) {}
         var isLoginMode = true;
         var activeGameKey = "betvip";
         var activeTableType = "tx";
         var predPollTimer = null;
+        var isFetchingPred = false;
+        var isRefreshingState = false;
 
         function clearSavedSession() {
             currentUser = null;
             sessionToken = "";
             serverState.currentUserObj = null;
-            localStorage.removeItem('zeuss_current_user');
-            localStorage.removeItem('zeuss_session_token');
+            try {
+                localStorage.removeItem('zeuss_current_user');
+                localStorage.removeItem('zeuss_session_token');
+            } catch (_) {}
+        }
+
+        async function fetchWithTimeout(url, options, ms) {
+            var timeoutMs = ms || 10000;
+            var controller = new AbortController();
+            var timer = setTimeout(function() { controller.abort(); }, timeoutMs);
+            try {
+                var opts = Object.assign({}, options || {}, { signal: controller.signal });
+                return await fetch(url, opts);
+            } finally {
+                clearTimeout(timer);
+            }
         }
 
         async function apiPost(path, payload) {
@@ -1065,11 +1083,11 @@ const HTML_PAGE = `<!DOCTYPE html>
             var bodyObj = Object.assign({}, payload, {
                 sessionToken: payload.sessionToken || sessionToken
             });
-            var res = await fetch(path, {
+            var res = await fetchWithTimeout(path, {
                 method: "POST",
                 headers: { "Content-Type": "application/json" },
                 body: JSON.stringify(bodyObj)
-            });
+            }, 10000);
             var data = await res.json();
             if (!res.ok || !data.ok) {
                 throw new Error(data.error || "Lỗi máy chủ");
@@ -1078,34 +1096,43 @@ const HTML_PAGE = `<!DOCTYPE html>
         }
 
         async function refreshServerState(username, token) {
+            if (isRefreshingState) return null;
             var u = username || currentUser;
             var t = token || sessionToken;
             if (!u || !t) return null;
-            var res = await fetch(
-                "/api/state?username=" + encodeURIComponent(u) +
-                "&sessionToken=" + encodeURIComponent(t) +
-                "&_t=" + Date.now()
-            );
-            var d = await res.json();
-            if (!res.ok || !d.ok || !d.user) {
-                throw new Error(d.error || "Phiên đăng nhập hết hạn hoặc không hợp lệ");
+            isRefreshingState = true;
+            try {
+                var res = await fetchWithTimeout(
+                    "/api/state?username=" + encodeURIComponent(u) +
+                    "&sessionToken=" + encodeURIComponent(t) +
+                    "&_t=" + Date.now(),
+                    {},
+                    8000
+                );
+                var d = await res.json();
+                if (!res.ok || !d.ok || !d.user) {
+                    throw new Error(d.error || "Phiên đăng nhập hết hạn hoặc không hợp lệ");
+                }
+                serverState.currentUserObj = d.user;
+                currentUser = d.user.username || u;
+                sessionToken = t;
+                if (d.config) serverState.config = d.config;
+                if (d.vipKeys) serverState.vipKeys = d.vipKeys;
+                if (d.giftcodes) serverState.giftcodes = d.giftcodes;
+                if (d.users) serverState.users = d.users;
+                return d;
+            } finally {
+                isRefreshingState = false;
             }
-            serverState.currentUserObj = d.user;
-            currentUser = d.user.username || u;
-            sessionToken = t;
-            if (d.config) serverState.config = d.config;
-            if (d.vipKeys) serverState.vipKeys = d.vipKeys;
-            if (d.giftcodes) serverState.giftcodes = d.giftcodes;
-            if (d.users) serverState.users = d.users;
-            return d;
         }
 
-        async function logServerActivity(action, detail) {
+        function logServerActivity(action, detail) {
             if (!currentUser || !sessionToken) return;
-            try {
-                var d = await apiPost("/api/user/log", { username: currentUser, action: action, detail: detail || "" });
-                if (d.user) serverState.currentUserObj = d.user;
-            } catch (_) {}
+            apiPost("/api/user/log", { username: currentUser, action: action, detail: detail || "" })
+                .then(function(d) {
+                    if (d && d.user) serverState.currentUserObj = d.user;
+                })
+                .catch(function() {});
         }
 
         function isUserVipActive(userObj) {
@@ -1125,14 +1152,20 @@ const HTML_PAGE = `<!DOCTYPE html>
         }
 
         window.onload = async function() {
-            var loggedUser = localStorage.getItem('zeuss_current_user');
-            var savedToken = localStorage.getItem('zeuss_session_token');
+            var loggedUser = null;
+            var savedToken = null;
+            try {
+                loggedUser = localStorage.getItem('zeuss_current_user');
+                savedToken = localStorage.getItem('zeuss_session_token');
+            } catch (_) {}
             if (loggedUser && savedToken) {
                 try {
                     var d = await refreshServerState(loggedUser, savedToken);
                     if (d && d.user && !d.user.locked) {
-                        localStorage.setItem('zeuss_current_user', currentUser);
-                        localStorage.setItem('zeuss_session_token', sessionToken);
+                        try {
+                            localStorage.setItem('zeuss_current_user', currentUser);
+                            localStorage.setItem('zeuss_session_token', sessionToken);
+                        } catch (_) {}
                         showMainApp();
                         return;
                     }
@@ -1154,6 +1187,7 @@ const HTML_PAGE = `<!DOCTYPE html>
         async function handleAuth() {
             startMusicOnFirstInteraction();
             var btn = document.getElementById('auth-submit-btn');
+            if (btn.disabled) return;
             var u = document.getElementById('auth-user').value.trim();
             var p = document.getElementById('auth-pass').value;
             if (!u || !p) return alert("Vui lòng nhập đầy đủ tài khoản và mật khẩu!");
@@ -1187,8 +1221,10 @@ const HTML_PAGE = `<!DOCTYPE html>
                     serverState.currentUserObj = data.user;
                     currentUser = actualName;
                     sessionToken = data.sessionToken || "";
-                    localStorage.setItem('zeuss_current_user', actualName);
-                    if (sessionToken) localStorage.setItem('zeuss_session_token', sessionToken);
+                    try {
+                        localStorage.setItem('zeuss_current_user', actualName);
+                        if (sessionToken) localStorage.setItem('zeuss_session_token', sessionToken);
+                    } catch (_) {}
                     showMainApp();
                 } else {
                     alert("Đăng ký tài khoản thành công! Vui lòng đăng nhập.");
@@ -1197,13 +1233,14 @@ const HTML_PAGE = `<!DOCTYPE html>
                     toggleAuth();
                 }
             } catch (err) {
-                alert("Lỗi: " + err.message);
+                alert("Lỗi: " + (err.message || "Không kết nối được máy chủ"));
             } finally {
                 btn.disabled = false;
             }
         }
 
         function logout() {
+            closePredictionModal();
             clearSavedSession();
             location.reload();
         }
@@ -1212,6 +1249,8 @@ const HTML_PAGE = `<!DOCTYPE html>
             if (e) e.preventDefault();
             document.querySelectorAll('.modal').forEach(function(m) { m.classList.remove('active'); });
             document.getElementById('admin-modal').classList.remove('active');
+            document.getElementById('sidebar').classList.remove('active');
+            document.getElementById('sidebar-overlay').classList.remove('active');
             closePredictionModal();
             window.scrollTo({ top: 0, behavior: 'smooth' });
         }
@@ -1276,14 +1315,15 @@ const HTML_PAGE = `<!DOCTYPE html>
         }
 
         function checkNotice() {
-            var lastSeen = parseInt(sessionStorage.getItem('zeuss_notice_seen') || '0');
+            var lastSeen = 0;
+            try { lastSeen = parseInt(sessionStorage.getItem('zeuss_notice_seen') || '0'); } catch (_) {}
             if (serverState.config.notice && (Date.now() - lastSeen > 6 * 60 * 60 * 1000)) {
                 document.getElementById('notice-text').innerText = serverState.config.notice;
                 document.getElementById('notice-modal').classList.remove('hidden');
             }
         }
         function closeNotice() {
-            sessionStorage.setItem('zeuss_notice_seen', String(Date.now()));
+            try { sessionStorage.setItem('zeuss_notice_seen', String(Date.now())); } catch (_) {}
             document.getElementById('notice-modal').classList.add('hidden');
         }
 
@@ -1349,9 +1389,12 @@ const HTML_PAGE = `<!DOCTYPE html>
         }
 
         async function activateVipKey() {
+            var btn = document.getElementById('btn-activate-key');
+            if (btn && btn.disabled) return;
             var keyCode = document.getElementById('vip-key-input').value.trim().toUpperCase();
             if (!keyCode) return alert("Vui lòng nhập mã Key VIP!");
 
+            if (btn) btn.disabled = true;
             try {
                 var data = await apiPost("/api/user/activate-key", {
                     username: currentUser,
@@ -1364,14 +1407,12 @@ const HTML_PAGE = `<!DOCTYPE html>
                 alert('Kích hoạt thành công "' + data.user.vipPackage + '"!\nHạn sử dụng đến: ' + new Date(data.user.vipExpiry).toLocaleString('vi-VN'));
             } catch (err) {
                 alert("Lỗi kích hoạt Key: " + err.message);
+            } finally {
+                if (btn) btn.disabled = false;
             }
         }
 
-        async function openPrediction(gameKey) {
-            try {
-                await refreshServerState(currentUser);
-            } catch (_) {}
-            showMainApp();
+        function openPrediction(gameKey) {
             var user = serverState.currentUserObj;
 
             if (gameKey === 'betvip' && serverState.config.maint_betvip) {
@@ -1390,31 +1431,36 @@ const HTML_PAGE = `<!DOCTYPE html>
 
             activeGameKey = gameKey;
             activeTableType = "tx";
-            await logServerActivity("Mở bảng dự đoán " + GAME_NAMES[gameKey].name, "Bàn: Tài Xỉu");
+            logServerActivity("Mở bảng dự đoán " + GAME_NAMES[gameKey].name, "Bàn: Tài Xỉu");
             document.getElementById('pred-modal-title').innerHTML = '<i class="fa-solid fa-robot"></i> DỰ ĐOÁN ' + GAME_NAMES[gameKey].name;
             document.getElementById('tab-btn-tx').classList.add('active');
             document.getElementById('tab-btn-md5').classList.remove('active');
+            document.getElementById('api-pred-box').className = "pred-result-big res-wait";
+            document.getElementById('api-pred-box').innerText = "ĐANG QUÉT API...";
             openModal('prediction-modal');
 
             fetchPredictionData();
             if (predPollTimer) clearInterval(predPollTimer);
             predPollTimer = setInterval(fetchPredictionData, 4000);
+            refreshServerState(currentUser).then(function() { showMainApp(); }).catch(function() {});
         }
 
         function closePredictionModal() {
             closeModal('prediction-modal');
+            isFetchingPred = false;
             if (predPollTimer) {
                 clearInterval(predPollTimer);
                 predPollTimer = null;
             }
         }
 
-        async function switchGameTable(tbl) {
+        function switchGameTable(tbl) {
+            if (activeTableType === tbl) return;
             activeTableType = tbl;
-            await logServerActivity("Chuyển bàn dự đoán " + GAME_NAMES[activeGameKey].name, tbl === "md5" ? "Bàn: Tài Xỉu MD5" : "Bàn: Tài Xỉu");
+            logServerActivity("Chuyển bàn dự đoán " + GAME_NAMES[activeGameKey].name, tbl === "md5" ? "Bàn: Tài Xỉu MD5" : "Bàn: Tài Xỉu");
             document.getElementById('tab-btn-tx').classList.toggle('active', tbl === 'tx');
             document.getElementById('tab-btn-md5').classList.toggle('active', tbl === 'md5');
-            fetchPredictionData();
+            fetchPredictionData(true);
         }
 
         function refreshPredictionManual() {
@@ -1423,15 +1469,21 @@ const HTML_PAGE = `<!DOCTYPE html>
                 statusEl.style.color = "var(--primary)";
                 statusEl.innerText = "● Đang làm mới dự đoán...";
             }
-            fetchPredictionData();
+            fetchPredictionData(true);
         }
 
-        async function fetchPredictionData() {
+        async function fetchPredictionData(force) {
+            if (isFetchingPred && !force) return;
+            isFetchingPred = true;
             var boxEl = document.getElementById('api-pred-box');
             var statusEl = document.getElementById('api-conn-status');
 
             try {
-                var res = await fetch("/api/predict?game=" + encodeURIComponent(activeGameKey) + "&mode=" + encodeURIComponent(activeTableType) + "&_t=" + Date.now());
+                var res = await fetchWithTimeout(
+                    "/api/predict?game=" + encodeURIComponent(activeGameKey) + "&mode=" + encodeURIComponent(activeTableType) + "&_t=" + Date.now(),
+                    {},
+                    6000
+                );
                 var wrapper = await res.json();
                 if (!res.ok || !wrapper.ok) {
                     throw new Error(wrapper.error || "Lỗi API");
@@ -1466,12 +1518,13 @@ const HTML_PAGE = `<!DOCTYPE html>
                 }
             } catch (err) {
                 statusEl.style.color = "var(--warning)";
-                statusEl.innerText = "● " + (err.message || "Đang thử lại kết nối...");
+                statusEl.innerText = "● " + (err && err.name === "AbortError" ? "Quá hạn phản hồi, đang thử lại..." : (err.message || "Đang thử lại kết nối..."));
+            } finally {
+                isFetchingPred = false;
             }
         }
 
-        async function openProfile() {
-            try { await refreshServerState(currentUser); } catch (_) {}
+        function openProfile() {
             var user = serverState.currentUserObj;
             if (!user) return;
             document.getElementById('pf-user').innerText = currentUser;
@@ -1490,9 +1543,12 @@ const HTML_PAGE = `<!DOCTYPE html>
             document.getElementById('new-pass').value = '';
             document.getElementById('confirm-new-pass').value = '';
             openModal('profile-modal');
+            refreshServerState(currentUser).then(function() { showMainApp(); }).catch(function() {});
         }
 
         async function confirmChangePass() {
+            var btn = document.getElementById('btn-change-pass');
+            if (btn && btn.disabled) return;
             var oldP = document.getElementById('old-pass').value;
             var newP = document.getElementById('new-pass').value;
             var confirmP = document.getElementById('confirm-new-pass').value;
@@ -1501,6 +1557,7 @@ const HTML_PAGE = `<!DOCTYPE html>
             if (newP.length < 1) return alert("Mật khẩu mới không được để trống!");
             if (newP !== confirmP) return alert("Nhập lại mật khẩu muốn đổi không khớp!");
 
+            if (btn) btn.disabled = true;
             try {
                 var data = await apiPost("/api/user/change-password", {
                     username: currentUser,
@@ -1516,6 +1573,8 @@ const HTML_PAGE = `<!DOCTYPE html>
                 document.getElementById('confirm-new-pass').value = '';
             } catch (err) {
                 alert("Lỗi đổi mật khẩu: " + err.message);
+            } finally {
+                if (btn) btn.disabled = false;
             }
         }
 
@@ -1559,7 +1618,7 @@ const HTML_PAGE = `<!DOCTYPE html>
             document.getElementById('qr-result').style.display = 'none';
         }
 
-        async function generateQR() {
+        function generateQR() {
             var amount = parseInt(document.getElementById('deposit-amount').value);
             if (!amount || amount < 10000) {
                 return alert("Số tiền nạp tối thiểu là 10,000đ!");
@@ -1570,28 +1629,34 @@ const HTML_PAGE = `<!DOCTYPE html>
 
             var qrContainer = document.getElementById('qrcode-canvas');
             qrContainer.innerHTML = "";
-            new QRCode(qrContainer, {
-                text: emvPayload,
-                width: 220,
-                height: 220,
-                colorDark: "#000000",
-                colorLight: "#ffffff",
-                correctLevel: QRCode.CorrectLevel.M
-            });
+            if (typeof QRCode !== "undefined") {
+                new QRCode(qrContainer, {
+                    text: emvPayload,
+                    width: 220,
+                    height: 220,
+                    colorDark: "#000000",
+                    colorLight: "#ffffff",
+                    correctLevel: QRCode.CorrectLevel.M
+                });
+            }
 
             document.getElementById('qr-content-text').innerText = content;
             document.getElementById('qr-amount-text').innerText = amount.toLocaleString('vi-VN') + 'đ';
             document.getElementById('copy-content-btn').onclick = function() { copyText(content); };
-            await logServerActivity("Tạo mã QR nạp tiền", "Số tiền: " + amount.toLocaleString('vi-VN') + "đ | Nội dung: " + content);
+            logServerActivity("Tạo mã QR nạp tiền", "Số tiền: " + amount.toLocaleString('vi-VN') + "đ | Nội dung: " + content);
             document.getElementById('qr-result').style.display = 'block';
         }
 
         function copyText(txt) {
-            navigator.clipboard.writeText(txt).then(function() {
-                alert("Đã sao chép: " + txt);
-            }).catch(function() {
+            if (navigator.clipboard && navigator.clipboard.writeText) {
+                navigator.clipboard.writeText(txt).then(function() {
+                    alert("Đã sao chép: " + txt);
+                }).catch(function() {
+                    prompt("Sao chép nội dung bên dưới:", txt);
+                });
+            } else {
                 prompt("Sao chép nội dung bên dưới:", txt);
-            });
+            }
         }
 
         function showBillNotice() {
@@ -1605,9 +1670,12 @@ const HTML_PAGE = `<!DOCTYPE html>
         }
 
         async function redeemGiftcode() {
+            var btn = document.getElementById('btn-redeem-gift');
+            if (btn && btn.disabled) return;
             var code = document.getElementById('giftcode-input').value.trim().toUpperCase();
             if (!code) return alert("Vui lòng nhập mã Giftcode!");
 
+            if (btn) btn.disabled = true;
             try {
                 var data = await apiPost("/api/user/redeem-giftcode", {
                     username: currentUser,
@@ -1620,11 +1688,12 @@ const HTML_PAGE = `<!DOCTYPE html>
                 alert("Chúc mừng! Bạn nhận được +" + Number(data.amount || 0).toLocaleString('vi-VN') + "đ từ Giftcode " + code + "!");
             } catch (err) {
                 alert("Lỗi nhận Giftcode: " + err.message);
+            } finally {
+                if (btn) btn.disabled = false;
             }
         }
 
-        async function openHistory() {
-            try { await refreshServerState(currentUser); } catch (_) {}
+        function renderHistoryList() {
             var list = document.getElementById('history-list');
             var txs = (serverState.currentUserObj && serverState.currentUserObj.transactions) || [];
             list.innerHTML = '';
@@ -1658,7 +1727,12 @@ const HTML_PAGE = `<!DOCTYPE html>
                         '</div>';
                 });
             }
+        }
+
+        function openHistory() {
+            renderHistoryList();
             openModal('history-modal');
+            refreshServerState(currentUser).then(function() { renderHistoryList(); }).catch(function() {});
         }
 
         function populateUserDatalist() {
@@ -1768,10 +1842,12 @@ const HTML_PAGE = `<!DOCTYPE html>
         }
 
         async function loadAdminAllFromServer() {
-            var res = await fetch(
+            var res = await fetchWithTimeout(
                 "/api/admin/all?adminUsername=" + encodeURIComponent(currentUser) +
                 "&sessionToken=" + encodeURIComponent(sessionToken) +
-                "&_t=" + Date.now()
+                "&_t=" + Date.now(),
+                {},
+                10000
             );
             var data = await res.json();
             if (!res.ok || !data.ok) {
@@ -1786,13 +1862,7 @@ const HTML_PAGE = `<!DOCTYPE html>
             }
         }
 
-        async function openAdmin() {
-            try {
-                await loadAdminAllFromServer();
-            } catch (err) {
-                return alert("Lỗi mở Admin Panel: " + err.message);
-            }
-
+        function fillAdminForm() {
             document.getElementById('admin-maint-betvip').value = String(Boolean(serverState.config.maint_betvip));
             document.getElementById('admin-maint-lc79').value = String(Boolean(serverState.config.maint_lc79));
             document.getElementById('admin-notice').value = serverState.config.notice || "";
@@ -1806,7 +1876,17 @@ const HTML_PAGE = `<!DOCTYPE html>
             renderAdminVipKeyList();
             renderAdminUserList();
             renderAdminGiftList();
+        }
+
+        async function openAdmin() {
+            fillAdminForm();
             document.getElementById('admin-modal').classList.add('active');
+            try {
+                await loadAdminAllFromServer();
+                fillAdminForm();
+            } catch (err) {
+                alert("Lỗi đồng bộ Admin Panel: " + err.message);
+            }
         }
 
         function closeAdmin() { document.getElementById('admin-modal').classList.remove('active'); }
