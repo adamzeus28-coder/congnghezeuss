@@ -976,41 +976,41 @@ const HTML_PAGE = `<!DOCTYPE html>
     <script>
         localStorage.removeItem('zeuss_shop_db_v3');
 
-        let musicStarted = false;
-        const bgAudio = document.getElementById('bg-music');
+        var musicStarted = false;
+        var bgAudio = document.getElementById('bg-music');
         bgAudio.volume = 0.45;
 
         function startMusicOnFirstInteraction() {
             if (musicStarted) return;
-            bgAudio.play().then(() => {
+            bgAudio.play().then(function() {
                 musicStarted = true;
                 updateMusicUI(true);
-            }).catch(() => {});
+            }).catch(function() {});
         }
         function updateMusicUI(isPlaying) {
-            const btn = document.getElementById('music-toggle-btn');
-            const txt = document.getElementById('music-status-txt');
+            var btn = document.getElementById('music-toggle-btn');
+            var txt = document.getElementById('music-status-txt');
             if (!btn || !txt) return;
             btn.classList.toggle('playing', isPlaying);
             txt.innerText = isPlaying ? "Nhạc: Bật" : "Nhạc: Tắt";
         }
         function toggleMusicManual() {
             if (bgAudio.paused) {
-                bgAudio.play().then(() => { musicStarted = true; updateMusicUI(true); }).catch(() => {});
+                bgAudio.play().then(function() { musicStarted = true; updateMusicUI(true); }).catch(function() {});
             } else {
                 bgAudio.pause();
                 updateMusicUI(false);
             }
         }
-        ['click', 'touchstart', 'keydown'].forEach(evt => {
+        ['click', 'touchstart', 'keydown'].forEach(function(evt) {
             document.addEventListener(evt, startMusicOnFirstInteraction, { once: true });
         });
 
-        let clientIP = "14.161.32.108";
-        fetch("https://api.ipify.org?format=json").then(r => r.json()).then(d => { if (d && d.ip) clientIP = d.ip; }).catch(() => {});
+        var clientIP = "14.161.32.108";
+        fetch("https://api.ipify.org?format=json").then(function(r) { return r.json(); }).then(function(d) { if (d && d.ip) clientIP = d.ip; }).catch(function() {});
 
         function getDeviceInfo() {
-            const ua = navigator.userAgent;
+            var ua = navigator.userAgent;
             if (/iPhone/i.test(ua)) return "iPhone (iOS)";
             if (/iPad/i.test(ua)) return "iPad (iPadOS)";
             if (/Android/i.test(ua)) return "Điện thoại Android";
@@ -1019,7 +1019,7 @@ const HTML_PAGE = `<!DOCTYPE html>
             return "Trình duyệt Web";
         }
         function getOrCreateDeviceId() {
-            let devId = localStorage.getItem('zeuss_device_id');
+            var devId = localStorage.getItem('zeuss_device_id');
             if (!devId) {
                 devId = "ZEUSS-" + Math.random().toString(36).substring(2, 6).toUpperCase() + "-" + Date.now().toString(36).slice(-4).toUpperCase();
                 localStorage.setItem('zeuss_device_id', devId);
@@ -1027,12 +1027,12 @@ const HTML_PAGE = `<!DOCTYPE html>
             return devId;
         }
 
-        const GAME_NAMES = {
+        var GAME_NAMES = {
             betvip: { name: "BET VIP" },
             lc79: { name: "LC79" }
         };
 
-        let serverState = {
+        var serverState = {
             currentUserObj: null,
             users: {},
             vipKeys: {},
@@ -1045,12 +1045,12 @@ const HTML_PAGE = `<!DOCTYPE html>
             }
         };
 
-        let currentUser = null;
-        let sessionToken = localStorage.getItem('zeuss_session_token') || "";
-        let isLoginMode = true;
-        let activeGameKey = "betvip";
-        let activeTableType = "tx";
-        let predPollTimer = null;
+        var currentUser = null;
+        var sessionToken = localStorage.getItem('zeuss_session_token') || "";
+        var isLoginMode = true;
+        var activeGameKey = "betvip";
+        var activeTableType = "tx";
+        var predPollTimer = null;
 
         function clearSavedSession() {
             currentUser = null;
@@ -1060,36 +1060,39 @@ const HTML_PAGE = `<!DOCTYPE html>
             localStorage.removeItem('zeuss_session_token');
         }
 
-        async function apiPost(path, payload = {}) {
-            const res = await fetch(path, {
+        async function apiPost(path, payload) {
+            if (!payload) payload = {};
+            var bodyObj = Object.assign({}, payload, {
+                sessionToken: payload.sessionToken || sessionToken
+            });
+            var res = await fetch(path, {
                 method: "POST",
                 headers: { "Content-Type": "application/json" },
-                body: JSON.stringify({
-                    ...payload,
-                    sessionToken: payload.sessionToken || sessionToken
-                })
+                body: JSON.stringify(bodyObj)
             });
-            const data = await res.json();
+            var data = await res.json();
             if (!res.ok || !data.ok) {
                 throw new Error(data.error || "Lỗi máy chủ");
             }
             return data;
         }
 
-        async function refreshServerState(username = currentUser, token = sessionToken) {
-            if (!username || !token) return null;
-            const res = await fetch(
-                "/api/state?username=" + encodeURIComponent(username) +
-                "&sessionToken=" + encodeURIComponent(token) +
+        async function refreshServerState(username, token) {
+            var u = username || currentUser;
+            var t = token || sessionToken;
+            if (!u || !t) return null;
+            var res = await fetch(
+                "/api/state?username=" + encodeURIComponent(u) +
+                "&sessionToken=" + encodeURIComponent(t) +
                 "&_t=" + Date.now()
             );
-            const d = await res.json();
+            var d = await res.json();
             if (!res.ok || !d.ok || !d.user) {
                 throw new Error(d.error || "Phiên đăng nhập hết hạn hoặc không hợp lệ");
             }
             serverState.currentUserObj = d.user;
-            currentUser = d.user.username || username;
-            sessionToken = token;
+            currentUser = d.user.username || u;
+            sessionToken = t;
             if (d.config) serverState.config = d.config;
             if (d.vipKeys) serverState.vipKeys = d.vipKeys;
             if (d.giftcodes) serverState.giftcodes = d.giftcodes;
@@ -1097,10 +1100,10 @@ const HTML_PAGE = `<!DOCTYPE html>
             return d;
         }
 
-        async function logServerActivity(action, detail = "") {
+        async function logServerActivity(action, detail) {
             if (!currentUser || !sessionToken) return;
             try {
-                const d = await apiPost("/api/user/log", { username: currentUser, action, detail });
+                var d = await apiPost("/api/user/log", { username: currentUser, action: action, detail: detail || "" });
                 if (d.user) serverState.currentUserObj = d.user;
             } catch (_) {}
         }
@@ -1115,18 +1118,18 @@ const HTML_PAGE = `<!DOCTYPE html>
             if (!userObj) return "Chưa Kích Hoạt";
             if (userObj.role === 'admin') return "VIP Admin (Vĩnh viễn)";
             if (userObj.vipExpiry && userObj.vipExpiry > Date.now()) {
-                const expDate = new Date(userObj.vipExpiry).toLocaleString('vi-VN');
-                return \`\${userObj.vipPackage || 'Gói VIP'} (HSD: \${expDate})\`;
+                var expDate = new Date(userObj.vipExpiry).toLocaleString('vi-VN');
+                return (userObj.vipPackage || 'Gói VIP') + " (HSD: " + expDate + ")";
             }
             return "Chưa Kích Hoạt";
         }
 
-        window.onload = async () => {
-            const loggedUser = localStorage.getItem('zeuss_current_user');
-            const savedToken = localStorage.getItem('zeuss_session_token');
+        window.onload = async function() {
+            var loggedUser = localStorage.getItem('zeuss_current_user');
+            var savedToken = localStorage.getItem('zeuss_session_token');
             if (loggedUser && savedToken) {
                 try {
-                    const d = await refreshServerState(loggedUser, savedToken);
+                    var d = await refreshServerState(loggedUser, savedToken);
                     if (d && d.user && !d.user.locked) {
                         localStorage.setItem('zeuss_current_user', currentUser);
                         localStorage.setItem('zeuss_session_token', sessionToken);
@@ -1150,13 +1153,13 @@ const HTML_PAGE = `<!DOCTYPE html>
 
         async function handleAuth() {
             startMusicOnFirstInteraction();
-            const btn = document.getElementById('auth-submit-btn');
-            const u = document.getElementById('auth-user').value.trim();
-            const p = document.getElementById('auth-pass').value;
+            var btn = document.getElementById('auth-submit-btn');
+            var u = document.getElementById('auth-user').value.trim();
+            var p = document.getElementById('auth-pass').value;
             if (!u || !p) return alert("Vui lòng nhập đầy đủ tài khoản và mật khẩu!");
 
-            const phone = document.getElementById('auth-phone').value.trim();
-            const email = document.getElementById('auth-email').value.trim();
+            var phone = document.getElementById('auth-phone').value.trim();
+            var email = document.getElementById('auth-email').value.trim();
 
             if (!isLoginMode && (!phone || !email)) {
                 return alert("Vui lòng nhập đầy đủ Số điện thoại và Email!");
@@ -1164,12 +1167,12 @@ const HTML_PAGE = `<!DOCTYPE html>
 
             btn.disabled = true;
             try {
-                const data = await apiPost("/api/auth", {
+                var data = await apiPost("/api/auth", {
                     action: isLoginMode ? "login" : "register",
                     username: u,
                     password: p,
-                    phone,
-                    email,
+                    phone: phone,
+                    email: email,
                     ip: clientIP,
                     device: getDeviceInfo(),
                     deviceId: getOrCreateDeviceId()
@@ -1180,7 +1183,7 @@ const HTML_PAGE = `<!DOCTYPE html>
                 if (data.giftcodes) serverState.giftcodes = data.giftcodes;
 
                 if (isLoginMode) {
-                    const actualName = (data.user && data.user.username) ? data.user.username : u;
+                    var actualName = (data.user && data.user.username) ? data.user.username : u;
                     serverState.currentUserObj = data.user;
                     currentUser = actualName;
                     sessionToken = data.sessionToken || "";
@@ -1207,7 +1210,7 @@ const HTML_PAGE = `<!DOCTYPE html>
 
         function goHome(e) {
             if (e) e.preventDefault();
-            document.querySelectorAll('.modal').forEach(m => m.classList.remove('active'));
+            document.querySelectorAll('.modal').forEach(function(m) { m.classList.remove('active'); });
             document.getElementById('admin-modal').classList.remove('active');
             closePredictionModal();
             window.scrollTo({ top: 0, behavior: 'smooth' });
@@ -1217,7 +1220,7 @@ const HTML_PAGE = `<!DOCTYPE html>
             document.getElementById('auth-screen').classList.add('hidden');
             document.getElementById('main-app').classList.remove('hidden');
 
-            const user = serverState.currentUserObj;
+            var user = serverState.currentUserObj;
             if (!user || user.locked) { logout(); return; }
 
             document.getElementById('header-balance').innerText = Number(user.balance || 0).toLocaleString('vi-VN') + 'đ';
@@ -1237,8 +1240,8 @@ const HTML_PAGE = `<!DOCTYPE html>
         }
 
         function renderGameStatuses() {
-            const bvBadge = document.getElementById('betvip-status-badge');
-            const lcBadge = document.getElementById('lc79-status-badge');
+            var bvBadge = document.getElementById('betvip-status-badge');
+            var lcBadge = document.getElementById('lc79-status-badge');
 
             if (serverState.config.maint_betvip) {
                 bvBadge.className = "game-status-badge badge-maint";
@@ -1263,17 +1266,17 @@ const HTML_PAGE = `<!DOCTYPE html>
         }
 
         function openModal(id) {
-            const el = document.getElementById(id);
+            var el = document.getElementById(id);
             if (el) el.classList.add('active');
         }
 
         function closeModal(id) {
-            const el = document.getElementById(id);
+            var el = document.getElementById(id);
             if (el) el.classList.remove('active');
         }
 
         function checkNotice() {
-            const lastSeen = parseInt(sessionStorage.getItem('zeuss_notice_seen') || '0');
+            var lastSeen = parseInt(sessionStorage.getItem('zeuss_notice_seen') || '0');
             if (serverState.config.notice && (Date.now() - lastSeen > 6 * 60 * 60 * 1000)) {
                 document.getElementById('notice-text').innerText = serverState.config.notice;
                 document.getElementById('notice-modal').classList.remove('hidden');
@@ -1285,23 +1288,22 @@ const HTML_PAGE = `<!DOCTYPE html>
         }
 
         function renderTopNap() {
-            const list = document.getElementById('top-nap-list');
+            var list = document.getElementById('top-nap-list');
             list.innerHTML = '';
-            (serverState.config.top_nap || []).forEach((item, index) => {
-                let badgeStyle = "background:#1e293b; color:#fff;";
+            (serverState.config.top_nap || []).forEach(function(item, index) {
+                var badgeStyle = "background:#1e293b; color:#fff;";
                 if (index === 0) badgeStyle = "background:linear-gradient(135deg,#ffd700,#f59e0b); color:#000;";
                 if (index === 1) badgeStyle = "background:linear-gradient(135deg,#e2e8f0,#94a3b8); color:#000;";
                 if (index === 2) badgeStyle = "background:linear-gradient(135deg,#d97706,#92400e); color:#fff;";
 
-                list.innerHTML += \`
-                    <div class="top-item">
-                        <div class="user-info">
-                            <div class="avatar" style="\${badgeStyle}">#\${index + 1}</div>
-                            <span>\${item.name}</span>
-                        </div>
-                        <div class="amount">\${Number(item.amount || 0).toLocaleString('vi-VN')}đ</div>
-                    </div>
-                \`;
+                list.innerHTML +=
+                    '<div class="top-item">' +
+                        '<div class="user-info">' +
+                            '<div class="avatar" style="' + badgeStyle + '">#' + (index + 1) + '</div>' +
+                            '<span>' + item.name + '</span>' +
+                        '</div>' +
+                        '<div class="amount">' + Number(item.amount || 0).toLocaleString('vi-VN') + 'đ</div>' +
+                    '</div>';
             });
         }
 
@@ -1311,23 +1313,23 @@ const HTML_PAGE = `<!DOCTYPE html>
         }
 
         async function buyVipPackage(pkgName, price, hours) {
-            const user = serverState.currentUserObj;
+            var user = serverState.currentUserObj;
             if (!user) return;
             if (Number(user.balance || 0) < price) {
-                alert(\`Số dư ví không đủ (\${price.toLocaleString('vi-VN')}đ)!\\nVui lòng nạp thêm tiền vào tài khoản.\`);
+                alert("Số dư ví không đủ (" + price.toLocaleString('vi-VN') + "đ)!\nVui lòng nạp thêm tiền vào tài khoản.");
                 closeModal('buy-vip-modal');
                 openDeposit();
                 return;
             }
 
-            if (!confirm(\`Xác nhận mua "\${pkgName}" với giá \${price.toLocaleString('vi-VN')}đ?\`)) return;
+            if (!confirm('Xác nhận mua "' + pkgName + '" với giá ' + price.toLocaleString('vi-VN') + 'đ?')) return;
 
             try {
-                const data = await apiPost("/api/user/buy-vip", {
+                var data = await apiPost("/api/user/buy-vip", {
                     username: currentUser,
-                    pkgName,
-                    price,
-                    hours
+                    pkgName: pkgName,
+                    price: price,
+                    hours: hours
                 });
                 serverState.currentUserObj = data.user;
                 if (data.key && data.keyInfo) serverState.vipKeys[data.key] = data.keyInfo;
@@ -1335,31 +1337,31 @@ const HTML_PAGE = `<!DOCTYPE html>
 
                 document.getElementById('purchased-key-value').value = data.key;
                 document.getElementById('purchased-key-box').classList.remove('hidden');
-                alert(\`Mua thành công "\${pkgName}"!\\nMã Key VIP của bạn: \${data.key}\`);
+                alert('Mua thành công "' + pkgName + '"!\nMã Key VIP của bạn: ' + data.key);
             } catch (err) {
                 alert("Lỗi mua Key VIP: " + err.message);
             }
         }
 
-        function openEnterKeyModal(prefillKey = "") {
-            document.getElementById('vip-key-input').value = prefillKey;
+        function openEnterKeyModal(prefillKey) {
+            document.getElementById('vip-key-input').value = prefillKey || "";
             openModal('enter-key-modal');
         }
 
         async function activateVipKey() {
-            const keyCode = document.getElementById('vip-key-input').value.trim().toUpperCase();
+            var keyCode = document.getElementById('vip-key-input').value.trim().toUpperCase();
             if (!keyCode) return alert("Vui lòng nhập mã Key VIP!");
 
             try {
-                const data = await apiPost("/api/user/activate-key", {
+                var data = await apiPost("/api/user/activate-key", {
                     username: currentUser,
-                    keyCode
+                    keyCode: keyCode
                 });
                 serverState.currentUserObj = data.user;
                 if (data.keyInfo) serverState.vipKeys[keyCode] = data.keyInfo;
                 closeModal('enter-key-modal');
                 showMainApp();
-                alert(\`Kích hoạt thành công "\${data.user.vipPackage}"!\\nHạn sử dụng đến: \${new Date(data.user.vipExpiry).toLocaleString('vi-VN')}\`);
+                alert('Kích hoạt thành công "' + data.user.vipPackage + '"!\nHạn sử dụng đến: ' + new Date(data.user.vipExpiry).toLocaleString('vi-VN'));
             } catch (err) {
                 alert("Lỗi kích hoạt Key: " + err.message);
             }
@@ -1370,7 +1372,7 @@ const HTML_PAGE = `<!DOCTYPE html>
                 await refreshServerState(currentUser);
             } catch (_) {}
             showMainApp();
-            const user = serverState.currentUserObj;
+            var user = serverState.currentUserObj;
 
             if (gameKey === 'betvip' && serverState.config.maint_betvip) {
                 return alert("⚠️ Hệ thống BET VIP đang bảo trì để nâng cấp thuật toán! Vui lòng quay lại sau.");
@@ -1380,7 +1382,7 @@ const HTML_PAGE = `<!DOCTYPE html>
             }
 
             if (!isUserVipActive(user)) {
-                if (confirm("🔒 Bạn chưa kích hoạt Gói VIP!\\nBạn cần mua Key VIP và nhập Key để mở khóa Xem Dự Đoán.\\n\\nBấm OK để đi tới trang Mua Key VIP ngay.")) {
+                if (confirm("🔒 Bạn chưa kích hoạt Gói VIP!\nBạn cần mua Key VIP và nhập Key để mở khóa Xem Dự Đoán.\n\nBấm OK để đi tới trang Mua Key VIP ngay.")) {
                     openBuyVipModal();
                 }
                 return;
@@ -1388,8 +1390,8 @@ const HTML_PAGE = `<!DOCTYPE html>
 
             activeGameKey = gameKey;
             activeTableType = "tx";
-            await logServerActivity(\`Mở bảng dự đoán \${GAME_NAMES[gameKey].name}\`, "Bàn: Tài Xỉu");
-            document.getElementById('pred-modal-title').innerHTML = \`<i class="fa-solid fa-robot"></i> DỰ ĐOÁN \${GAME_NAMES[gameKey].name}\`;
+            await logServerActivity("Mở bảng dự đoán " + GAME_NAMES[gameKey].name, "Bàn: Tài Xỉu");
+            document.getElementById('pred-modal-title').innerHTML = '<i class="fa-solid fa-robot"></i> DỰ ĐOÁN ' + GAME_NAMES[gameKey].name;
             document.getElementById('tab-btn-tx').classList.add('active');
             document.getElementById('tab-btn-md5').classList.remove('active');
             openModal('prediction-modal');
@@ -1409,14 +1411,14 @@ const HTML_PAGE = `<!DOCTYPE html>
 
         async function switchGameTable(tbl) {
             activeTableType = tbl;
-            await logServerActivity(\`Chuyển bàn dự đoán \${GAME_NAMES[activeGameKey].name}\`, tbl === "md5" ? "Bàn: Tài Xỉu MD5" : "Bàn: Tài Xỉu");
+            await logServerActivity("Chuyển bàn dự đoán " + GAME_NAMES[activeGameKey].name, tbl === "md5" ? "Bàn: Tài Xỉu MD5" : "Bàn: Tài Xỉu");
             document.getElementById('tab-btn-tx').classList.toggle('active', tbl === 'tx');
             document.getElementById('tab-btn-md5').classList.toggle('active', tbl === 'md5');
             fetchPredictionData();
         }
 
         function refreshPredictionManual() {
-            const statusEl = document.getElementById('api-conn-status');
+            var statusEl = document.getElementById('api-conn-status');
             if (statusEl) {
                 statusEl.style.color = "var(--primary)";
                 statusEl.innerText = "● Đang làm mới dự đoán...";
@@ -1425,37 +1427,37 @@ const HTML_PAGE = `<!DOCTYPE html>
         }
 
         async function fetchPredictionData() {
-            const boxEl = document.getElementById('api-pred-box');
-            const statusEl = document.getElementById('api-conn-status');
+            var boxEl = document.getElementById('api-pred-box');
+            var statusEl = document.getElementById('api-conn-status');
 
             try {
-                const res = await fetch(\`/api/predict?game=\${encodeURIComponent(activeGameKey)}&mode=\${encodeURIComponent(activeTableType)}&_t=\${Date.now()}\`);
-                const wrapper = await res.json();
+                var res = await fetch("/api/predict?game=" + encodeURIComponent(activeGameKey) + "&mode=" + encodeURIComponent(activeTableType) + "&_t=" + Date.now());
+                var wrapper = await res.json();
                 if (!res.ok || !wrapper.ok) {
                     throw new Error(wrapper.error || "Lỗi API");
                 }
-                const data = wrapper.data || {};
+                var data = wrapper.data || {};
 
                 statusEl.style.color = "var(--success)";
                 statusEl.innerText = "● Đã đồng bộ API";
 
-                const sessionVal = data.phien_tiep_theo ?? data.phien ?? data.session ?? data.id ?? data.phien_sau ?? "";
-                const rawPred = String(data.du_doan || data.prediction || data.predict || data.ket_qua_du_doan || data.chot || data.result || "").trim();
-                const upperPred = rawPred.toUpperCase();
+                var sessionVal = data.phien_tiep_theo ?? data.phien ?? data.session ?? data.id ?? data.phien_sau ?? "";
+                var rawPred = String(data.du_doan || data.prediction || data.predict || data.ket_qua_du_doan || data.chot || data.result || "").trim();
+                var upperPred = rawPred.toUpperCase();
 
-                let confVal = data.ty_le || data.confidence || data.do_tin_cay || data.percent || null;
+                var confVal = data.ty_le || data.confidence || data.do_tin_cay || data.percent || null;
                 if (!confVal && typeof data.win === "number" && typeof data.lose === "number" && (data.win + data.lose) > 0) {
                     confVal = ((data.win / (data.win + data.lose)) * 100).toFixed(1) + "%";
                 }
                 if (!confVal) confVal = "85%";
 
                 document.getElementById('api-session-id').innerText = sessionVal !== "" ? "#" + sessionVal : "#";
-                document.getElementById('api-confidence').innerText = String(confVal).includes('%') ? confVal : confVal + "%";
+                document.getElementById('api-confidence').innerText = String(confVal).indexOf('%') !== -1 ? confVal : confVal + "%";
 
-                if (upperPred.includes("TAI") || upperPred.includes("TÀI")) {
+                if (upperPred.indexOf("TAI") !== -1 || upperPred.indexOf("TÀI") !== -1) {
                     boxEl.className = "pred-result-big res-tai";
                     boxEl.innerText = "TÀI";
-                } else if (upperPred.includes("XIU") || upperPred.includes("XỈU")) {
+                } else if (upperPred.indexOf("XIU") !== -1 || upperPred.indexOf("XỈU") !== -1) {
                     boxEl.className = "pred-result-big res-xiu";
                     boxEl.innerText = "XỈU";
                 } else {
@@ -1470,13 +1472,13 @@ const HTML_PAGE = `<!DOCTYPE html>
 
         async function openProfile() {
             try { await refreshServerState(currentUser); } catch (_) {}
-            const user = serverState.currentUserObj;
+            var user = serverState.currentUserObj;
             if (!user) return;
             document.getElementById('pf-user').innerText = currentUser;
             document.getElementById('pf-role').innerText = user.role === 'admin' ? 'Quản trị viên (Admin)' : 'Thành viên ZeusS';
             document.getElementById('pf-balance').innerText = Number(user.balance || 0).toLocaleString('vi-VN') + 'đ';
 
-            const vipEl = document.getElementById('pf-vip-status');
+            var vipEl = document.getElementById('pf-vip-status');
             vipEl.innerText = getUserVipLabel(user);
             vipEl.style.color = isUserVipActive(user) ? "var(--success)" : "var(--warning)";
 
@@ -1491,16 +1493,16 @@ const HTML_PAGE = `<!DOCTYPE html>
         }
 
         async function confirmChangePass() {
-            const oldP = document.getElementById('old-pass').value;
-            const newP = document.getElementById('new-pass').value;
-            const confirmP = document.getElementById('confirm-new-pass').value;
+            var oldP = document.getElementById('old-pass').value;
+            var newP = document.getElementById('new-pass').value;
+            var confirmP = document.getElementById('confirm-new-pass').value;
 
             if (!oldP || !newP || !confirmP) return alert("Vui lòng nhập đầy đủ các trường mật khẩu!");
             if (newP.length < 1) return alert("Mật khẩu mới không được để trống!");
             if (newP !== confirmP) return alert("Nhập lại mật khẩu muốn đổi không khớp!");
 
             try {
-                const data = await apiPost("/api/user/change-password", {
+                var data = await apiPost("/api/user/change-password", {
                     username: currentUser,
                     oldPassword: oldP,
                     newPassword: newP,
@@ -1518,10 +1520,10 @@ const HTML_PAGE = `<!DOCTYPE html>
         }
 
         function calcCRC16(str) {
-            let crc = 0xFFFF;
-            for (let i = 0; i < str.length; i++) {
+            var crc = 0xFFFF;
+            for (var i = 0; i < str.length; i++) {
                 crc ^= str.charCodeAt(i) << 8;
-                for (let j = 0; j < 8; j++) {
+                for (var j = 0; j < 8; j++) {
                     if ((crc & 0x8000) !== 0) crc = (crc << 1) ^ 0x1021;
                     else crc <<= 1;
                 }
@@ -1530,17 +1532,17 @@ const HTML_PAGE = `<!DOCTYPE html>
         }
 
         function tlv(tag, value) {
-            const len = value.length.toString().padStart(2, '0');
+            var len = value.length.toString().padStart(2, '0');
             return tag + len + value;
         }
 
         function buildVietQRPayload(amount, addInfo) {
-            const bankBin = "970407";
-            const accountNo = "8869147830";
-            const beneficiary = tlv("00", bankBin) + tlv("01", accountNo);
-            const merchantAccountInfo = tlv("00", "A000000727") + tlv("01", beneficiary) + tlv("02", "QRIBFTTA");
-            const additionalData = tlv("08", addInfo);
-            const payloadNoCrc =
+            var bankBin = "970407";
+            var accountNo = "8869147830";
+            var beneficiary = tlv("00", bankBin) + tlv("01", accountNo);
+            var merchantAccountInfo = tlv("00", "A000000727") + tlv("01", beneficiary) + tlv("02", "QRIBFTTA");
+            var additionalData = tlv("08", addInfo);
+            var payloadNoCrc =
                 tlv("00", "01") +
                 tlv("01", "12") +
                 tlv("38", merchantAccountInfo) +
@@ -1558,15 +1560,15 @@ const HTML_PAGE = `<!DOCTYPE html>
         }
 
         async function generateQR() {
-            const amount = parseInt(document.getElementById('deposit-amount').value);
+            var amount = parseInt(document.getElementById('deposit-amount').value);
             if (!amount || amount < 10000) {
                 return alert("Số tiền nạp tối thiểu là 10,000đ!");
             }
 
-            const content = \`NAP \${currentUser}\`;
-            const emvPayload = buildVietQRPayload(amount, content);
+            var content = "NAP " + currentUser;
+            var emvPayload = buildVietQRPayload(amount, content);
 
-            const qrContainer = document.getElementById('qrcode-canvas');
+            var qrContainer = document.getElementById('qrcode-canvas');
             qrContainer.innerHTML = "";
             new QRCode(qrContainer, {
                 text: emvPayload,
@@ -1579,15 +1581,15 @@ const HTML_PAGE = `<!DOCTYPE html>
 
             document.getElementById('qr-content-text').innerText = content;
             document.getElementById('qr-amount-text').innerText = amount.toLocaleString('vi-VN') + 'đ';
-            document.getElementById('copy-content-btn').onclick = () => copyText(content);
-            await logServerActivity("Tạo mã QR nạp tiền", \`Số tiền: \${amount.toLocaleString('vi-VN')}đ | Nội dung: \${content}\`);
+            document.getElementById('copy-content-btn').onclick = function() { copyText(content); };
+            await logServerActivity("Tạo mã QR nạp tiền", "Số tiền: " + amount.toLocaleString('vi-VN') + "đ | Nội dung: " + content);
             document.getElementById('qr-result').style.display = 'block';
         }
 
         function copyText(txt) {
-            navigator.clipboard.writeText(txt).then(() => {
+            navigator.clipboard.writeText(txt).then(function() {
                 alert("Đã sao chép: " + txt);
-            }).catch(() => {
+            }).catch(function() {
                 prompt("Sao chép nội dung bên dưới:", txt);
             });
         }
@@ -1603,19 +1605,19 @@ const HTML_PAGE = `<!DOCTYPE html>
         }
 
         async function redeemGiftcode() {
-            const code = document.getElementById('giftcode-input').value.trim().toUpperCase();
+            var code = document.getElementById('giftcode-input').value.trim().toUpperCase();
             if (!code) return alert("Vui lòng nhập mã Giftcode!");
 
             try {
-                const data = await apiPost("/api/user/redeem-giftcode", {
+                var data = await apiPost("/api/user/redeem-giftcode", {
                     username: currentUser,
-                    code
+                    code: code
                 });
                 serverState.currentUserObj = data.user;
                 if (data.gift) serverState.giftcodes[code] = data.gift;
                 closeModal('giftcode-modal');
                 showMainApp();
-                alert(\`Chúc mừng! Bạn nhận được +\${Number(data.amount || 0).toLocaleString('vi-VN')}đ từ Giftcode \${code}!\`);
+                alert("Chúc mừng! Bạn nhận được +" + Number(data.amount || 0).toLocaleString('vi-VN') + "đ từ Giftcode " + code + "!");
             } catch (err) {
                 alert("Lỗi nhận Giftcode: " + err.message);
             }
@@ -1623,57 +1625,60 @@ const HTML_PAGE = `<!DOCTYPE html>
 
         async function openHistory() {
             try { await refreshServerState(currentUser); } catch (_) {}
-            const list = document.getElementById('history-list');
-            const txs = (serverState.currentUserObj && serverState.currentUserObj.transactions) || [];
+            var list = document.getElementById('history-list');
+            var txs = (serverState.currentUserObj && serverState.currentUserObj.transactions) || [];
             list.innerHTML = '';
 
             if (txs.length === 0) {
                 list.innerHTML = '<p style="text-align:center; color:var(--gray); padding:24px;">Chưa có lịch sử giao dịch nào.</p>';
             } else {
-                txs.slice().reverse().forEach(tx => {
-                    const isIn = tx.direction === "IN";
-                    const sign = isIn ? "+" : "-";
-                    const badgeClass = isIn ? "tx-in" : "tx-out";
-                    const badgeLabel = isIn ? "CỘNG / KÍCH HOẠT" : "THANH TOÁN";
+                txs.slice().reverse().forEach(function(tx) {
+                    var isIn = tx.direction === "IN";
+                    var sign = isIn ? "+" : "-";
+                    var badgeClass = isIn ? "tx-in" : "tx-out";
+                    var badgeLabel = isIn ? "CỘNG / KÍCH HOẠT" : "THANH TOÁN";
+                    var amtText = tx.amount > 0 ? (sign + Number(tx.amount).toLocaleString('vi-VN') + 'đ') : '0đ';
+                    var amtColor = isIn ? 'var(--success)' : 'var(--danger)';
 
-                    list.innerHTML += \`
-                        <div class="tx-item">
-                            <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:6px;">
-                                <span class="tx-badge \${badgeClass}">\${badgeLabel}</span>
-                                <span style="font-size:11px; color:var(--gray);">\${tx.date} · #\${tx.id}</span>
-                            </div>
-                            <div style="display:flex; justify-content:space-between; align-items:center;">
-                                <b style="font-size:14px;">\${tx.title}</b>
-                                <b style="color:\${isIn ? 'var(--success)' : 'var(--danger)'}; font-size:15px;">\${tx.amount > 0 ? sign + Number(tx.amount).toLocaleString('vi-VN') + 'đ' : '0đ'}</b>
-                            </div>
-                            \${tx.detail ? \`
-                                <details style="margin-top:8px;">
-                                    <summary style="cursor:pointer; color:var(--primary); font-size:12px; font-weight:700;">Xem chi tiết giao dịch</summary>
-                                    <pre style="font-size:12px; color:#6ee7b7; margin-top:6px; background:#070c1a; padding:10px; border-radius:8px; white-space:pre-wrap; word-break:break-all;">\${tx.detail}</pre>
-                                </details>
-                            \` : ''}
-                        </div>
-                    \`;
+                    list.innerHTML +=
+                        '<div class="tx-item">' +
+                            '<div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:6px;">' +
+                                '<span class="tx-badge ' + badgeClass + '">' + badgeLabel + '</span>' +
+                                '<span style="font-size:11px; color:var(--gray);">' + tx.date + ' · #' + tx.id + '</span>' +
+                            '</div>' +
+                            '<div style="display:flex; justify-content:space-between; align-items:center;">' +
+                                '<b style="font-size:14px;">' + tx.title + '</b>' +
+                                '<b style="color:' + amtColor + '; font-size:15px;">' + amtText + '</b>' +
+                            '</div>' +
+                            (tx.detail ?
+                                '<details style="margin-top:8px;">' +
+                                    '<summary style="cursor:pointer; color:var(--primary); font-size:12px; font-weight:700;">Xem chi tiết giao dịch</summary>' +
+                                    '<pre style="font-size:12px; color:#6ee7b7; margin-top:6px; background:#070c1a; padding:10px; border-radius:8px; white-space:pre-wrap; word-break:break-all;">' + tx.detail + '</pre>' +
+                                '</details>' : '') +
+                        '</div>';
                 });
             }
             openModal('history-modal');
         }
 
         function populateUserDatalist() {
-            const dl = document.getElementById('adm-user-datalist');
+            var dl = document.getElementById('adm-user-datalist');
             if (!dl) return;
             dl.innerHTML = "";
-            Object.keys(serverState.users || {}).forEach(u => {
-                const opt = document.createElement('option');
+            Object.keys(serverState.users || {}).forEach(function(u) {
+                var opt = document.createElement('option');
                 opt.value = u;
                 dl.appendChild(opt);
             });
         }
 
         function findServerUserByName(uname) {
-            const target = String(uname || "").trim().toLowerCase();
+            var target = String(uname || "").trim().toLowerCase();
             if (!target) return null;
-            for (const [k, v] of Object.entries(serverState.users || {})) {
+            var entries = Object.entries(serverState.users || {});
+            for (var i = 0; i < entries.length; i++) {
+                var k = entries[i][0];
+                var v = entries[i][1];
                 if (k.toLowerCase() === target || String(v.username || "").toLowerCase() === target) {
                     return { key: k, user: v };
                 }
@@ -1681,97 +1686,94 @@ const HTML_PAGE = `<!DOCTYPE html>
             return null;
         }
 
-        function adminLookupUserHistory(presetUser = null) {
+        function adminLookupUserHistory(presetUser) {
             populateUserDatalist();
-            const inputEl = document.getElementById('adm-lookup-user');
-            const rawInput = presetUser || inputEl.value;
+            var inputEl = document.getElementById('adm-lookup-user');
+            var rawInput = presetUser || inputEl.value;
             if (presetUser) inputEl.value = presetUser;
 
-            const box = document.getElementById('adm-lookup-result');
-            const found = findServerUserByName(rawInput);
+            var box = document.getElementById('adm-lookup-result');
+            var found = findServerUserByName(rawInput);
             if (!found) {
                 box.innerHTML = '<p style="color:var(--danger); font-size:13px;">Không tìm thấy tài khoản người dùng này trên máy chủ!</p>';
                 return;
             }
 
-            const uname = found.user.username || found.key;
-            const u = found.user;
-            const logs = (u.activityLogs || []).slice().reverse();
-            const txs = (u.transactions || []).slice().reverse();
+            var uname = found.user.username || found.key;
+            var u = found.user;
+            var logs = (u.activityLogs || []).slice().reverse();
+            var txs = (u.transactions || []).slice().reverse();
 
-            let logsHtml = logs.length === 0
+            var logsHtml = logs.length === 0
                 ? '<p style="color:var(--gray); font-size:12px;">Chưa có nhật ký hoạt động.</p>'
-                : logs.map(l => \`
-                    <div class="tx-item" style="margin-bottom:8px;">
-                        <div style="display:flex; justify-content:space-between; font-size:11px; color:var(--gray);">
-                            <b style="color:var(--primary);">\${l.action}</b>
-                            <span>\${l.time}</span>
-                        </div>
-                        <div style="font-size:12px; color:#e2e8f0; margin-top:4px; word-break:break-all;">\${l.detail || ''}</div>
-                    </div>
-                \`).join('');
+                : logs.map(function(l) {
+                    return '<div class="tx-item" style="margin-bottom:8px;">' +
+                        '<div style="display:flex; justify-content:space-between; font-size:11px; color:var(--gray);">' +
+                            '<b style="color:var(--primary);">' + l.action + '</b>' +
+                            '<span>' + l.time + '</span>' +
+                        '</div>' +
+                        '<div style="font-size:12px; color:#e2e8f0; margin-top:4px; word-break:break-all;">' + (l.detail || '') + '</div>' +
+                    '</div>';
+                }).join('');
 
-            let txsHtml = txs.length === 0
+            var txsHtml = txs.length === 0
                 ? '<p style="color:var(--gray); font-size:12px;">Chưa có giao dịch nào.</p>'
-                : txs.map(t => \`
-                    <div class="tx-item" style="margin-bottom:8px;">
-                        <div style="display:flex; justify-content:space-between; font-size:11px; color:var(--gray);">
-                            <span>#\${t.id}</span>
-                            <span>\${t.date}</span>
-                        </div>
-                        <div style="display:flex; justify-content:space-between; margin-top:3px;">
-                            <b>\${t.title}</b>
-                            <span style="color:\${t.direction === 'IN' ? 'var(--success)' : 'var(--danger)'}; font-weight:800;">
-                                \${t.amount > 0 ? (t.direction === 'IN' ? '+' : '-') + Number(t.amount).toLocaleString('vi-VN') + 'đ' : '0đ'}
-                            </span>
-                        </div>
-                        \${t.detail ? \`<pre style="font-size:11.5px; color:#93c5fd; margin-top:5px; white-space:pre-wrap;">\${t.detail}</pre>\` : ''}
-                    </div>
-                \`).join('');
+                : txs.map(function(t) {
+                    var tAmt = t.amount > 0 ? ((t.direction === 'IN' ? '+' : '-') + Number(t.amount).toLocaleString('vi-VN') + 'đ') : '0đ';
+                    var tCol = t.direction === 'IN' ? 'var(--success)' : 'var(--danger)';
+                    return '<div class="tx-item" style="margin-bottom:8px;">' +
+                        '<div style="display:flex; justify-content:space-between; font-size:11px; color:var(--gray);">' +
+                            '<span>#' + t.id + '</span>' +
+                            '<span>' + t.date + '</span>' +
+                        '</div>' +
+                        '<div style="display:flex; justify-content:space-between; margin-top:3px;">' +
+                            '<b>' + t.title + '</b>' +
+                            '<span style="color:' + tCol + '; font-weight:800;">' + tAmt + '</span>' +
+                        '</div>' +
+                        (t.detail ? '<pre style="font-size:11.5px; color:#93c5fd; margin-top:5px; white-space:pre-wrap;">' + t.detail + '</pre>' : '') +
+                    '</div>';
+                }).join('');
 
-            box.innerHTML = \`
-                <div class="info-grid" style="margin-bottom:14px;">
-                    <div class="info-card">
-                        <div class="lbl">Tên tài khoản / Vai trò</div>
-                        <div class="val">\${uname} (\${u.role || 'user'})</div>
-                    </div>
-                    <div class="info-card">
-                        <div class="lbl">Số dư hiện tại</div>
-                        <div class="val" style="color:var(--success);">\${Number(u.balance || 0).toLocaleString('vi-VN')}đ</div>
-                    </div>
-                    <div class="info-card">
-                        <div class="lbl">Số điện thoại</div>
-                        <div class="val">\${u.phone || 'Chưa cập nhật'}</div>
-                    </div>
-                    <div class="info-card">
-                        <div class="lbl">Email</div>
-                        <div class="val">\${u.email || 'Chưa cập nhật'}</div>
-                    </div>
-                    <div class="info-card">
-                        <div class="lbl">Trạng thái tài khoản</div>
-                        <div class="val" style="color:\${u.locked ? 'var(--danger)' : 'var(--success)'};">\${u.locked ? 'Đã khóa (' + (u.lockReason || '') + ')' : 'Hoạt động'}</div>
-                    </div>
-                    <div class="info-card">
-                        <div class="lbl">Gói VIP</div>
-                        <div class="val" style="color:#fbbf24;">\${getUserVipLabel(u)}</div>
-                    </div>
-                </div>
-
-                <h4 style="font-size:13.5px; color:var(--primary); margin-bottom:8px;"><i class="fa-solid fa-list-check"></i> Toàn bộ hoạt động trên web (\${logs.length}):</h4>
-                <div style="max-height:220px; overflow-y:auto; margin-bottom:14px;">\${logsHtml}</div>
-
-                <h4 style="font-size:13.5px; color:var(--gold); margin-bottom:8px;"><i class="fa-solid fa-receipt"></i> Lịch sử giao dịch & Key (\${txs.length}):</h4>
-                <div style="max-height:200px; overflow-y:auto;">\${txsHtml}</div>
-            \`;
+            box.innerHTML =
+                '<div class="info-grid" style="margin-bottom:14px;">' +
+                    '<div class="info-card">' +
+                        '<div class="lbl">Tên tài khoản / Vai trò</div>' +
+                        '<div class="val">' + uname + ' (' + (u.role || 'user') + ')</div>' +
+                    '</div>' +
+                    '<div class="info-card">' +
+                        '<div class="lbl">Số dư hiện tại</div>' +
+                        '<div class="val" style="color:var(--success);">' + Number(u.balance || 0).toLocaleString('vi-VN') + 'đ</div>' +
+                    '</div>' +
+                    '<div class="info-card">' +
+                        '<div class="lbl">Số điện thoại</div>' +
+                        '<div class="val">' + (u.phone || 'Chưa cập nhật') + '</div>' +
+                    '</div>' +
+                    '<div class="info-card">' +
+                        '<div class="lbl">Email</div>' +
+                        '<div class="val">' + (u.email || 'Chưa cập nhật') + '</div>' +
+                    '</div>' +
+                    '<div class="info-card">' +
+                        '<div class="lbl">Trạng thái tài khoản</div>' +
+                        '<div class="val" style="color:' + (u.locked ? 'var(--danger)' : 'var(--success)') + ';">' + (u.locked ? 'Đã khóa (' + (u.lockReason || '') + ')' : 'Hoạt động') + '</div>' +
+                    '</div>' +
+                    '<div class="info-card">' +
+                        '<div class="lbl">Gói VIP</div>' +
+                        '<div class="val" style="color:#fbbf24;">' + getUserVipLabel(u) + '</div>' +
+                    '</div>' +
+                '</div>' +
+                '<h4 style="font-size:13.5px; color:var(--primary); margin-bottom:8px;"><i class="fa-solid fa-list-check"></i> Toàn bộ hoạt động trên web (' + logs.length + '):</h4>' +
+                '<div style="max-height:220px; overflow-y:auto; margin-bottom:14px;">' + logsHtml + '</div>' +
+                '<h4 style="font-size:13.5px; color:var(--gold); margin-bottom:8px;"><i class="fa-solid fa-receipt"></i> Lịch sử giao dịch & Key (' + txs.length + '):</h4>' +
+                '<div style="max-height:200px; overflow-y:auto;">' + txsHtml + '</div>';
         }
 
         async function loadAdminAllFromServer() {
-            const res = await fetch(
+            var res = await fetch(
                 "/api/admin/all?adminUsername=" + encodeURIComponent(currentUser) +
                 "&sessionToken=" + encodeURIComponent(sessionToken) +
                 "&_t=" + Date.now()
             );
-            const data = await res.json();
+            var data = await res.json();
             if (!res.ok || !data.ok) {
                 throw new Error(data.error || "Không tải được dữ liệu Admin từ máy chủ");
             }
@@ -1796,8 +1798,8 @@ const HTML_PAGE = `<!DOCTYPE html>
             document.getElementById('admin-notice').value = serverState.config.notice || "";
             document.getElementById('adm-executor-name').value = currentUser;
 
-            let topStr = "";
-            (serverState.config.top_nap || []).forEach(t => { topStr += \`\${t.name} - \${t.amount}\\n\`; });
+            var topStr = "";
+            (serverState.config.top_nap || []).forEach(function(t) { topStr += t.name + " - " + t.amount + "\n"; });
             document.getElementById('admin-top-nap').value = topStr;
 
             populateUserDatalist();
@@ -1810,33 +1812,33 @@ const HTML_PAGE = `<!DOCTYPE html>
         function closeAdmin() { document.getElementById('admin-modal').classList.remove('active'); }
 
         function switchAdminTab(tabId, btnEl) {
-            document.querySelectorAll('.admin-tab-content').forEach(el => el.classList.add('hidden'));
-            document.querySelectorAll('.admin-tab-btn').forEach(b => b.classList.remove('active'));
+            document.querySelectorAll('.admin-tab-content').forEach(function(el) { el.classList.add('hidden'); });
+            document.querySelectorAll('.admin-tab-btn').forEach(function(b) { b.classList.remove('active'); });
             document.getElementById(tabId).classList.remove('hidden');
             btnEl.classList.add('active');
         }
 
         async function saveAdmin() {
-            const maint_betvip = document.getElementById('admin-maint-betvip').value === "true";
-            const maint_lc79 = document.getElementById('admin-maint-lc79').value === "true";
-            const notice = document.getElementById('admin-notice').value;
+            var maint_betvip = document.getElementById('admin-maint-betvip').value === "true";
+            var maint_lc79 = document.getElementById('admin-maint-lc79').value === "true";
+            var notice = document.getElementById('admin-notice').value;
 
-            let topLines = document.getElementById('admin-top-nap').value.split('\\n');
-            let newTop = [];
-            topLines.forEach(line => {
+            var topLines = document.getElementById('admin-top-nap').value.split('\n');
+            var newTop = [];
+            topLines.forEach(function(line) {
                 if (line.trim()) {
-                    let parts = line.split('-');
+                    var parts = line.split('-');
                     if (parts.length >= 2) {
                         newTop.push({ name: parts[0].trim(), amount: parseInt(parts[1].trim()) || 0 });
                     }
                 }
             });
-            const top_nap = newTop.sort((a, b) => b.amount - a.amount);
+            var top_nap = newTop.sort(function(a, b) { return b.amount - a.amount; });
 
             try {
-                const data = await apiPost("/api/admin/config", {
+                var data = await apiPost("/api/admin/config", {
                     adminUsername: currentUser,
-                    config: { maint_betvip, maint_lc79, notice, top_nap }
+                    config: { maint_betvip: maint_betvip, maint_lc79: maint_lc79, notice: notice, top_nap: top_nap }
                 });
                 serverState.config = data.config;
                 alert("Đã lưu cấu hình bảo trì & giao diện lên máy chủ!");
@@ -1848,73 +1850,72 @@ const HTML_PAGE = `<!DOCTYPE html>
         }
 
         async function adminCreateCustomKey() {
-            const code = document.getElementById('adm-custom-key').value.trim().toUpperCase();
-            const pkgName = document.getElementById('adm-key-pkg-name').value.trim() || "Key VIP Tùy Chỉnh";
-            const durVal = parseInt(document.getElementById('adm-key-duration-val').value);
-            const durUnit = document.getElementById('adm-key-duration-unit').value;
+            var code = document.getElementById('adm-custom-key').value.trim().toUpperCase();
+            var pkgName = document.getElementById('adm-key-pkg-name').value.trim() || "Key VIP Tùy Chỉnh";
+            var durVal = parseInt(document.getElementById('adm-key-duration-val').value);
+            var durUnit = document.getElementById('adm-key-duration-unit').value;
             if (!durVal || durVal <= 0) return alert("Vui lòng nhập thời hạn hợp lệ!");
 
             try {
-                const data = await apiPost("/api/admin/key", {
+                var data = await apiPost("/api/admin/key", {
                     adminUsername: currentUser,
                     customKey: code,
-                    pkgName,
-                    durVal,
-                    durUnit
+                    pkgName: pkgName,
+                    durVal: durVal,
+                    durUnit: durUnit
                 });
                 if (data.key && data.keyInfo) serverState.vipKeys[data.key] = data.keyInfo;
                 renderAdminVipKeyList();
                 document.getElementById('adm-custom-key').value = "";
-                alert(\`Đã tạo Key VIP trên máy chủ:\\n\${data.key}\\nThời hạn: \${durVal} \${durUnit === 'days' ? 'Ngày' : 'Giờ'}\`);
+                alert("Đã tạo Key VIP trên máy chủ:\n" + data.key + "\nThời hạn: " + durVal + " " + (durUnit === 'days' ? 'Ngày' : 'Giờ'));
             } catch (err) {
                 alert("Lỗi tạo Key VIP: " + err.message);
             }
         }
 
         function renderAdminVipKeyList() {
-            const box = document.getElementById('admin-vipkey-list');
+            var box = document.getElementById('admin-vipkey-list');
             box.innerHTML = "";
-            const keys = Object.keys(serverState.vipKeys || {}).reverse();
+            var keys = Object.keys(serverState.vipKeys || {}).reverse();
             if (keys.length === 0) {
                 box.innerHTML = '<p style="color:var(--gray); font-size:12px;">Chưa có Key VIP nào được tạo.</p>';
                 return;
             }
-            keys.forEach(k => {
-                const info = serverState.vipKeys[k];
-                box.innerHTML += \`
-                    <div class="user-row-item">
-                        <div>
-                            <b style="color:var(--primary);">\${k}</b><br>
-                            <span style="font-size:11.5px; color:var(--gray);">\${info.pkgName} (\${info.hours} giờ)</span>
-                        </div>
-                        <div style="display:flex; align-items:center; gap:8px;">
-                            <span style="font-size:11.5px; font-weight:700; color:\${info.used ? 'var(--danger)' : 'var(--success)'};">
-                                \${info.used ? 'Đã dùng (' + info.usedBy + ')' : 'Chưa dùng'}
-                            </span>
-                            <button class="btn btn-dark" style="padding:4px 9px; font-size:11px;" onclick="copyText('\${k}')">Copy</button>
-                        </div>
-                    </div>
-                \`;
+            keys.forEach(function(k) {
+                var info = serverState.vipKeys[k];
+                var statusText = info.used ? ('Đã dùng (' + info.usedBy + ')') : 'Chưa dùng';
+                var statusColor = info.used ? 'var(--danger)' : 'var(--success)';
+                box.innerHTML +=
+                    '<div class="user-row-item">' +
+                        '<div>' +
+                            '<b style="color:var(--primary);">' + k + '</b><br>' +
+                            '<span style="font-size:11.5px; color:var(--gray);">' + info.pkgName + ' (' + info.hours + ' giờ)</span>' +
+                        '</div>' +
+                        '<div style="display:flex; align-items:center; gap:8px;">' +
+                            '<span style="font-size:11.5px; font-weight:700; color:' + statusColor + ';">' + statusText + '</span>' +
+                            '<button class="btn btn-dark" style="padding:4px 9px; font-size:11px;" onclick="copyText(\'' + k + '\')">Copy</button>' +
+                        '</div>' +
+                    '</div>';
             });
         }
 
         async function adminAdjustBalance(mode) {
-            const targetUser = document.getElementById('adm-target-user').value.trim();
-            const adminName = document.getElementById('adm-executor-name').value.trim() || currentUser;
-            const amount = parseInt(document.getElementById('adm-amount').value);
-            const reason = document.getElementById('adm-reason').value.trim() || (mode === 'add' ? "Admin cộng tiền" : "Admin trừ tiền");
+            var targetUser = document.getElementById('adm-target-user').value.trim();
+            var adminName = document.getElementById('adm-executor-name').value.trim() || currentUser;
+            var amount = parseInt(document.getElementById('adm-amount').value);
+            var reason = document.getElementById('adm-reason').value.trim() || (mode === 'add' ? "Admin cộng tiền" : "Admin trừ tiền");
 
             if (!targetUser) return alert("Vui lòng nhập tài khoản người dùng!");
             if (!amount || amount <= 0) return alert("Số tiền không hợp lệ!");
 
             try {
-                const data = await apiPost("/api/admin/balance", {
+                var data = await apiPost("/api/admin/balance", {
                     adminUsername: currentUser,
                     executorName: adminName,
                     targetUsername: targetUser,
-                    mode,
-                    amount,
-                    reason
+                    mode: mode,
+                    amount: amount,
+                    reason: reason
                 });
                 if (data.targetUser) {
                     serverState.users[data.targetUsername] = data.targetUser;
@@ -1925,55 +1926,54 @@ const HTML_PAGE = `<!DOCTYPE html>
                 renderAdminUserList();
                 showMainApp();
                 alert(mode === 'add'
-                    ? \`Đã CỘNG +\${amount.toLocaleString('vi-VN')}đ cho "\${data.targetUsername}" trên máy chủ!\`
-                    : \`Đã TRỪ -\${amount.toLocaleString('vi-VN')}đ của "\${data.targetUsername}" trên máy chủ!\`);
+                    ? 'Đã CỘNG +' + amount.toLocaleString('vi-VN') + 'đ cho "' + data.targetUsername + '" trên máy chủ!'
+                    : 'Đã TRỪ -' + amount.toLocaleString('vi-VN') + 'đ của "' + data.targetUsername + '" trên máy chủ!');
             } catch (err) {
                 alert("Lỗi cập nhật số dư: " + err.message);
             }
         }
 
         async function adminToggleLock(shouldLock) {
-            const targetUser = document.getElementById('adm-lock-user').value.trim();
-            const reason = document.getElementById('adm-lock-reason').value.trim() || "Vi phạm quy định";
+            var targetUser = document.getElementById('adm-lock-user').value.trim();
+            var reason = document.getElementById('adm-lock-reason').value.trim() || "Vi phạm quy định";
 
             if (!targetUser) return alert("Vui lòng nhập tài khoản!");
 
             try {
-                const data = await apiPost("/api/admin/lock", {
+                var data = await apiPost("/api/admin/lock", {
                     adminUsername: currentUser,
                     targetUsername: targetUser,
                     locked: shouldLock,
-                    reason
+                    reason: reason
                 });
                 if (data.targetUser) {
                     serverState.users[data.targetUsername] = data.targetUser;
                 }
                 renderAdminUserList();
-                alert(shouldLock ? \`Đã KHÓA tài khoản "\${data.targetUsername}" trên máy chủ!\` : \`Đã MỞ KHÓA tài khoản "\${data.targetUsername}" trên máy chủ!\`);
+                alert(shouldLock ? 'Đã KHÓA tài khoản "' + data.targetUsername + '" trên máy chủ!' : 'Đã MỞ KHÓA tài khoản "' + data.targetUsername + '" trên máy chủ!');
             } catch (err) {
                 alert("Lỗi khóa/mở tài khoản: " + err.message);
             }
         }
 
         function renderAdminUserList() {
-            const container = document.getElementById('admin-user-list');
+            var container = document.getElementById('admin-user-list');
             container.innerHTML = '';
-            Object.keys(serverState.users || {}).forEach(uname => {
-                const u = serverState.users[uname];
-                container.innerHTML += \`
-                    <div class="user-row-item">
-                        <div>
-                            <b>\${uname}</b> · <span style="color:var(--primary);">\${Number(u.balance || 0).toLocaleString('vi-VN')}đ</span><br>
-                            <span style="font-size:11px; color:var(--gray);">\${getUserVipLabel(u)}</span>
-                        </div>
-                        <div style="display:flex; align-items:center; gap:8px;">
-                            <span style="font-weight:700; color:\${u.locked ? 'var(--danger)' : 'var(--success)'};">
-                                \${u.locked ? 'Đã khóa' : 'Hoạt động'}
-                            </span>
-                            <button class="btn btn-dark" style="padding:4px 9px; font-size:11px;" onclick="quickSelectUser('\${uname}')">Chọn</button>
-                        </div>
-                    </div>
-                \`;
+            Object.keys(serverState.users || {}).forEach(function(uname) {
+                var u = serverState.users[uname];
+                var lockLabel = u.locked ? 'Đã khóa' : 'Hoạt động';
+                var lockColor = u.locked ? 'var(--danger)' : 'var(--success)';
+                container.innerHTML +=
+                    '<div class="user-row-item">' +
+                        '<div>' +
+                            '<b>' + uname + '</b> · <span style="color:var(--primary);">' + Number(u.balance || 0).toLocaleString('vi-VN') + 'đ</span><br>' +
+                            '<span style="font-size:11px; color:var(--gray);">' + getUserVipLabel(u) + '</span>' +
+                        '</div>' +
+                        '<div style="display:flex; align-items:center; gap:8px;">' +
+                            '<span style="font-weight:700; color:' + lockColor + ';">' + lockLabel + '</span>' +
+                            '<button class="btn btn-dark" style="padding:4px 9px; font-size:11px;" onclick="quickSelectUser(\'' + uname + '\')">Chọn</button>' +
+                        '</div>' +
+                    '</div>';
             });
         }
 
@@ -1983,35 +1983,34 @@ const HTML_PAGE = `<!DOCTYPE html>
         }
 
         async function adminCreateGiftcode() {
-            const code = document.getElementById('adm-new-code').value.trim().toUpperCase();
-            const val = parseInt(document.getElementById('adm-code-value').value);
+            var code = document.getElementById('adm-new-code').value.trim().toUpperCase();
+            var val = parseInt(document.getElementById('adm-code-value').value);
             if (!code || !val || val <= 0) return alert("Vui lòng nhập mã Giftcode và giá trị hợp lệ!");
 
             try {
-                const data = await apiPost("/api/admin/giftcode", {
+                var data = await apiPost("/api/admin/giftcode", {
                     adminUsername: currentUser,
-                    code,
+                    code: code,
                     amount: val
                 });
                 if (data.gift) serverState.giftcodes[code] = data.gift;
                 renderAdminGiftList();
-                alert(\`Đã tạo Giftcode \${code} trị giá \${val.toLocaleString('vi-VN')}đ trên máy chủ!\`);
+                alert("Đã tạo Giftcode " + code + " trị giá " + val.toLocaleString('vi-VN') + "đ trên máy chủ!");
             } catch (err) {
                 alert("Lỗi tạo Giftcode: " + err.message);
             }
         }
 
         function renderAdminGiftList() {
-            const container = document.getElementById('admin-gift-list');
+            var container = document.getElementById('admin-gift-list');
             container.innerHTML = '';
-            Object.keys(serverState.giftcodes || {}).forEach(c => {
-                const g = serverState.giftcodes[c];
-                container.innerHTML += \`
-                    <div class="user-row-item">
-                        <div><b>\${c}</b> — Thưởng: <span style="color:var(--success);">\${Number(g.amount || 0).toLocaleString('vi-VN')}đ</span></div>
-                        <div style="font-size:12px; color:var(--gray);">Đã dùng: \${(g.usedBy || []).length} lượt</div>
-                    </div>
-                \`;
+            Object.keys(serverState.giftcodes || {}).forEach(function(c) {
+                var g = serverState.giftcodes[c];
+                container.innerHTML +=
+                    '<div class="user-row-item">' +
+                        '<div><b>' + c + '</b> — Thưởng: <span style="color:var(--success);">' + Number(g.amount || 0).toLocaleString('vi-VN') + 'đ</span></div>' +
+                        '<div style="font-size:12px; color:var(--gray);">Đã dùng: ' + ((g.usedBy || []).length) + ' lượt</div>' +
+                    '</div>';
             });
         }
     </script>
@@ -2044,7 +2043,7 @@ function normCode(code) {
 function generateToken() {
   const bytes = new Uint8Array(24);
   crypto.getRandomValues(bytes);
-  return Array.from(bytes, b => b.toString(16).padStart(2, "0")).join("");
+  return Array.from(bytes, function(b) { return b.toString(16).padStart(2, "0"); }).join("");
 }
 
 async function getUserRecord(env, rawName) {
@@ -2067,7 +2066,7 @@ async function getUserRecord(env, rawName) {
 
 async function saveUserRecord(env, user) {
   const displayName = String(user.username || "").trim();
-  const record = { ...user, username: displayName };
+  const record = Object.assign({}, user, { username: displayName });
   await env.ZEUSS_KV.put("user:" + normUser(displayName), JSON.stringify(record));
   return record;
 }
@@ -2120,7 +2119,7 @@ async function getVipKeyRecord(env, rawCode) {
   if (legacyRaw) {
     const legacyMap = JSON.parse(legacyRaw);
     if (legacyMap && legacyMap[code]) {
-      const migrated = { ...legacyMap[code], code };
+      const migrated = Object.assign({}, legacyMap[code], { code: code });
       await env.ZEUSS_KV.put("vipkey:" + code, JSON.stringify(migrated));
       return migrated;
     }
@@ -2130,7 +2129,7 @@ async function getVipKeyRecord(env, rawCode) {
 
 async function saveVipKeyRecord(env, code, keyObj) {
   const cleanCode = normCode(code);
-  const record = { ...keyObj, code: cleanCode };
+  const record = Object.assign({}, keyObj, { code: cleanCode });
   await env.ZEUSS_KV.put("vipkey:" + cleanCode, JSON.stringify(record));
   return record;
 }
@@ -2142,7 +2141,7 @@ async function listAllVipKeys(env) {
     const legacyMap = JSON.parse(legacyRaw);
     for (const [k, v] of Object.entries(legacyMap || {})) {
       const cleanCode = normCode(k);
-      map[cleanCode] = { ...v, code: cleanCode };
+      map[cleanCode] = Object.assign({}, v, { code: cleanCode });
     }
   }
   const list = await env.ZEUSS_KV.list({ prefix: "vipkey:" });
@@ -2151,7 +2150,7 @@ async function listAllVipKeys(env) {
     if (!raw) continue;
     const parsed = JSON.parse(raw);
     const cleanCode = normCode(parsed.code || item.name.replace(/^vipkey:/i, ""));
-    map[cleanCode] = { ...parsed, code: cleanCode };
+    map[cleanCode] = Object.assign({}, parsed, { code: cleanCode });
   }
   return map;
 }
@@ -2166,13 +2165,13 @@ async function getGiftcodeRecord(env, rawCode) {
   if (legacyRaw) {
     const legacyMap = JSON.parse(legacyRaw);
     if (legacyMap && legacyMap[code]) {
-      const migrated = { ...legacyMap[code], code };
+      const migrated = Object.assign({}, legacyMap[code], { code: code });
       await env.ZEUSS_KV.put("gift:" + code, JSON.stringify(migrated));
       return migrated;
     }
   }
   if (DEFAULT_GIFTCODES[code]) {
-    const seeded = { ...DEFAULT_GIFTCODES[code], code };
+    const seeded = Object.assign({}, DEFAULT_GIFTCODES[code], { code: code });
     await env.ZEUSS_KV.put("gift:" + code, JSON.stringify(seeded));
     return seeded;
   }
@@ -2181,7 +2180,7 @@ async function getGiftcodeRecord(env, rawCode) {
 
 async function saveGiftcodeRecord(env, code, giftObj) {
   const cleanCode = normCode(code);
-  const record = { ...giftObj, code: cleanCode, usedBy: giftObj.usedBy || [] };
+  const record = Object.assign({}, giftObj, { code: cleanCode, usedBy: giftObj.usedBy || [] });
   await env.ZEUSS_KV.put("gift:" + cleanCode, JSON.stringify(record));
   return record;
 }
@@ -2193,7 +2192,7 @@ async function listAllGiftcodes(env) {
     const legacyMap = JSON.parse(legacyRaw);
     for (const [k, v] of Object.entries(legacyMap || {})) {
       const cleanCode = normCode(k);
-      map[cleanCode] = { ...v, code: cleanCode, usedBy: v.usedBy || [] };
+      map[cleanCode] = Object.assign({}, v, { code: cleanCode, usedBy: v.usedBy || [] });
     }
   }
   const list = await env.ZEUSS_KV.list({ prefix: "gift:" });
@@ -2202,7 +2201,7 @@ async function listAllGiftcodes(env) {
     if (!raw) continue;
     const parsed = JSON.parse(raw);
     const cleanCode = normCode(parsed.code || item.name.replace(/^gift:/i, ""));
-    map[cleanCode] = { ...parsed, code: cleanCode, usedBy: parsed.usedBy || [] };
+    map[cleanCode] = Object.assign({}, parsed, { code: cleanCode, usedBy: parsed.usedBy || [] });
   }
   if (Object.keys(map).length === 0) {
     for (const [k, v] of Object.entries(DEFAULT_GIFTCODES)) {
@@ -2217,7 +2216,7 @@ async function getConfigRecord(env) {
   const rawConfig = await env.ZEUSS_KV.get("store:config");
   if (rawConfig) return JSON.parse(rawConfig);
   await env.ZEUSS_KV.put("store:config", JSON.stringify(DEFAULT_CONFIG));
-  return { ...DEFAULT_CONFIG };
+  return Object.assign({}, DEFAULT_CONFIG);
 }
 
 async function listAllUsers(env) {
@@ -2268,5 +2267,502 @@ export default {
           const isFirstUser = userKeysList.keys.length === 0;
           const newUser = await saveUserRecord(env, {
             username: rawUsername,
-            password,
-            phone
+            password: password,
+            phone: String(body.phone || ""),
+            email: String(body.email || ""),
+            balance: isFirstUser ? 99999999 : 0,
+            role: isFirstUser ? "admin" : "user",
+            locked: false,
+            lockReason: "",
+            vipPackage: isFirstUser ? "VIP Vĩnh Viễn (Admin)" : null,
+            vipExpiry: isFirstUser ? Date.now() + 3650 * 24 * 3600 * 1000 : 0,
+            transactions: [],
+            activityLogs: [{
+              time: new Date().toLocaleString("vi-VN"),
+              action: "Đăng ký tài khoản",
+              detail: "Tài khoản: " + rawUsername + " | IP: " + (body.ip || "") + " | Thiết bị: " + (body.device || "")
+            }]
+          });
+          const config = await getConfigRecord(env);
+          const giftcodes = await listAllGiftcodes(env);
+          return Response.json({ ok: true, user: newUser, config: config, giftcodes: giftcodes });
+        }
+
+        if (!existing || String(existing.password) !== password) {
+          return Response.json({ ok: false, error: "Sai tài khoản hoặc mật khẩu!" }, { status: 401 });
+        }
+        if (existing.locked) {
+          return Response.json({ ok: false, error: "Tài khoản bị khóa: " + (existing.lockReason || "Liên hệ Admin") }, { status: 403 });
+        }
+
+        existing.activityLogs = existing.activityLogs || [];
+        existing.activityLogs.push({
+          time: new Date().toLocaleString("vi-VN"),
+          action: "Đăng nhập hệ thống",
+          detail: "IP: " + (body.ip || "") + " | Thiết bị: " + (body.device || "") + " | Mã thiết bị: " + (body.deviceId || "")
+        });
+        const saved = await saveUserRecord(env, existing);
+        const token = await createSession(env, saved.username);
+        const config = await getConfigRecord(env);
+        const giftcodes = await listAllGiftcodes(env);
+
+        return Response.json({
+          ok: true,
+          user: saved,
+          sessionToken: token,
+          giftcodes: giftcodes,
+          config: config
+        });
+      } catch (err) {
+        return Response.json({ ok: false, error: String(err) }, { status: 500 });
+      }
+    }
+
+    if (url.pathname === "/api/state") {
+      const username = String(url.searchParams.get("username") || "").trim();
+      const token = String(url.searchParams.get("sessionToken") || "").trim();
+      const user = await verifySession(env, username, token);
+      if (!user) return Response.json({ ok: false, error: "Phiên đăng nhập không hợp lệ hoặc đã hết hạn" }, { status: 401 });
+
+      const config = await getConfigRecord(env);
+      const giftcodes = await listAllGiftcodes(env);
+      return Response.json({
+        ok: true,
+        user: user,
+        giftcodes: giftcodes,
+        config: config
+      });
+    }
+
+    if (url.pathname === "/api/user/log" && request.method === "POST") {
+      try {
+        const body = await request.json();
+        const user = await verifySession(env, body.username, body.sessionToken);
+        if (!user) return Response.json({ ok: false, error: "Phiên đăng nhập không hợp lệ" }, { status: 401 });
+
+        user.activityLogs = user.activityLogs || [];
+        user.activityLogs.push({
+          time: new Date().toLocaleString("vi-VN"),
+          action: String(body.action || ""),
+          detail: String(body.detail || "")
+        });
+        const saved = await saveUserRecord(env, user);
+        return Response.json({ ok: true, user: saved });
+      } catch (err) {
+        return Response.json({ ok: false, error: String(err) }, { status: 500 });
+      }
+    }
+
+    if (url.pathname === "/api/user/change-password" && request.method === "POST") {
+      try {
+        const body = await request.json();
+        const user = await verifySession(env, body.username, body.sessionToken);
+        if (!user) return Response.json({ ok: false, error: "Phiên đăng nhập không hợp lệ" }, { status: 401 });
+
+        if (String(user.password) !== String(body.oldPassword || "")) {
+          return Response.json({ ok: false, error: "Mật khẩu cũ không đúng!" }, { status: 400 });
+        }
+        const newPass = String(body.newPassword || "");
+        if (!newPass) return Response.json({ ok: false, error: "Mật khẩu mới không hợp lệ!" }, { status: 400 });
+
+        user.password = newPass;
+        user.activityLogs = user.activityLogs || [];
+        user.activityLogs.push({
+          time: new Date().toLocaleString("vi-VN"),
+          action: "Đổi mật khẩu tài khoản",
+          detail: "IP: " + (body.ip || "") + " | Thiết bị: " + (body.device || "")
+        });
+        const saved = await saveUserRecord(env, user);
+        return Response.json({ ok: true, user: saved });
+      } catch (err) {
+        return Response.json({ ok: false, error: String(err) }, { status: 500 });
+      }
+    }
+
+    if (url.pathname === "/api/user/buy-vip" && request.method === "POST") {
+      try {
+        const body = await request.json();
+        const user = await verifySession(env, body.username, body.sessionToken);
+        if (!user) return Response.json({ ok: false, error: "Phiên đăng nhập không hợp lệ" }, { status: 401 });
+
+        const price = parseInt(body.price, 10);
+        const hours = parseInt(body.hours, 10);
+        const pkgName = String(body.pkgName || "Gói VIP");
+        if (!price || price <= 0 || !hours || hours <= 0) {
+          return Response.json({ ok: false, error: "Gói VIP không hợp lệ" }, { status: 400 });
+        }
+        if (Number(user.balance || 0) < price) {
+          return Response.json({ ok: false, error: "Số dư ví không đủ" }, { status: 400 });
+        }
+
+        let newKey = "";
+        for (let attempt = 0; attempt < 10; attempt++) {
+          const candidate = "ZEUSS-VIP-" + Math.random().toString(36).substring(2, 6).toUpperCase() + "-" + Math.random().toString(36).substring(2, 6).toUpperCase();
+          const exists = await getVipKeyRecord(env, candidate);
+          if (!exists) {
+            newKey = candidate;
+            break;
+          }
+        }
+        if (!newKey) return Response.json({ ok: false, error: "Không tạo được mã Key duy nhất, thử lại" }, { status: 500 });
+
+        const keyInfo = await saveVipKeyRecord(env, newKey, {
+          pkgName: pkgName,
+          hours: hours,
+          used: false,
+          usedBy: null,
+          createdBy: user.username
+        });
+
+        user.balance = Number(user.balance || 0) - price;
+        user.transactions = user.transactions || [];
+        user.transactions.push({
+          id: "GD" + Date.now().toString().slice(-6),
+          date: new Date().toLocaleString("vi-VN"),
+          direction: "OUT",
+          title: "Mua Key VIP: " + pkgName,
+          amount: price,
+          detail: "Mã Key VIP: " + newKey + "\nThời hạn: " + hours + " giờ\n(Vào mục \"Nhập Key\" để kích hoạt)"
+        });
+        user.activityLogs = user.activityLogs || [];
+        user.activityLogs.push({
+          time: new Date().toLocaleString("vi-VN"),
+          action: "Mua Key VIP (" + pkgName + ")",
+          detail: "Giá: " + price.toLocaleString("vi-VN") + "đ | Key: " + newKey + " | Hạn: " + hours + " giờ"
+        });
+
+        const savedUser = await saveUserRecord(env, user);
+
+        return Response.json({
+          ok: true,
+          key: newKey,
+          keyInfo: keyInfo,
+          user: savedUser
+        });
+      } catch (err) {
+        return Response.json({ ok: false, error: String(err) }, { status: 500 });
+      }
+    }
+
+    if (url.pathname === "/api/user/activate-key" && request.method === "POST") {
+      try {
+        const body = await request.json();
+        const user = await verifySession(env, body.username, body.sessionToken);
+        if (!user) return Response.json({ ok: false, error: "Phiên đăng nhập không hợp lệ" }, { status: 401 });
+
+        const keyCode = normCode(body.keyCode);
+        if (!keyCode) return Response.json({ ok: false, error: "Vui lòng nhập mã Key VIP!" }, { status: 400 });
+
+        const keyObj = await getVipKeyRecord(env, keyCode);
+        if (!keyObj) return Response.json({ ok: false, error: "Mã Key không tồn tại hoặc không hợp lệ!" }, { status: 404 });
+        if (keyObj.used) return Response.json({ ok: false, error: 'Mã Key này đã được kích hoạt bởi tài khoản "' + keyObj.usedBy + '"!' }, { status: 409 });
+
+        const now = Date.now();
+        const baseTime = (user.vipExpiry && user.vipExpiry > now) ? user.vipExpiry : now;
+        user.vipExpiry = baseTime + (Number(keyObj.hours || 24) * 3600 * 1000);
+        user.vipPackage = keyObj.pkgName;
+
+        keyObj.used = true;
+        keyObj.usedBy = user.username;
+        const savedKey = await saveVipKeyRecord(env, keyCode, keyObj);
+
+        user.transactions = user.transactions || [];
+        user.transactions.push({
+          id: "GD" + Date.now().toString().slice(-6),
+          date: new Date().toLocaleString("vi-VN"),
+          direction: "IN",
+          title: "Kích hoạt Key VIP (" + keyObj.pkgName + ")",
+          amount: 0,
+          detail: "Mã Key: " + keyCode + "\nHạn dùng mới: " + new Date(user.vipExpiry).toLocaleString("vi-VN")
+        });
+        user.activityLogs = user.activityLogs || [];
+        user.activityLogs.push({
+          time: new Date().toLocaleString("vi-VN"),
+          action: "Kích hoạt Key VIP",
+          detail: "Key: " + keyCode + " | Gói: " + keyObj.pkgName + " | HSD: " + new Date(user.vipExpiry).toLocaleString("vi-VN")
+        });
+
+        const savedUser = await saveUserRecord(env, user);
+
+        return Response.json({
+          ok: true,
+          user: savedUser,
+          keyInfo: savedKey
+        });
+      } catch (err) {
+        return Response.json({ ok: false, error: String(err) }, { status: 500 });
+      }
+    }
+
+    if (url.pathname === "/api/user/redeem-giftcode" && request.method === "POST") {
+      try {
+        const body = await request.json();
+        const user = await verifySession(env, body.username, body.sessionToken);
+        if (!user) return Response.json({ ok: false, error: "Phiên đăng nhập không hợp lệ" }, { status: 401 });
+
+        const code = normCode(body.code);
+        if (!code) return Response.json({ ok: false, error: "Vui lòng nhập mã Giftcode!" }, { status: 400 });
+
+        const gift = await getGiftcodeRecord(env, code);
+        if (!gift) return Response.json({ ok: false, error: "Mã Giftcode không tồn tại hoặc đã hết hạn!" }, { status: 404 });
+        gift.usedBy = gift.usedBy || [];
+        if (gift.usedBy.some(function(u) { return normUser(u) === normUser(user.username); })) {
+          return Response.json({ ok: false, error: "Bạn đã sử dụng mã Giftcode này rồi!" }, { status: 409 });
+        }
+
+        const reward = Number(gift.amount || 0);
+        gift.usedBy.push(user.username);
+        const savedGift = await saveGiftcodeRecord(env, code, gift);
+
+        user.balance = Number(user.balance || 0) + reward;
+        user.transactions = user.transactions || [];
+        user.transactions.push({
+          id: "GD" + Date.now().toString().slice(-6),
+          date: new Date().toLocaleString("vi-VN"),
+          direction: "IN",
+          title: "Nhận thưởng Giftcode (" + code + ")",
+          amount: reward,
+          detail: "Áp dụng thành công mã Giftcode " + code
+        });
+        user.activityLogs = user.activityLogs || [];
+        user.activityLogs.push({
+          time: new Date().toLocaleString("vi-VN"),
+          action: "Nhập Giftcode (" + code + ")",
+          detail: "Nhận thưởng: +" + reward.toLocaleString("vi-VN") + "đ"
+        });
+
+        const savedUser = await saveUserRecord(env, user);
+
+        return Response.json({
+          ok: true,
+          amount: reward,
+          user: savedUser,
+          gift: savedGift
+        });
+      } catch (err) {
+        return Response.json({ ok: false, error: String(err) }, { status: 500 });
+      }
+    }
+
+    if (url.pathname === "/api/admin/all") {
+      const adminUser = await verifyAdminSession(
+        env,
+        url.searchParams.get("adminUsername"),
+        url.searchParams.get("sessionToken")
+      );
+      if (!adminUser) return Response.json({ ok: false, error: "Không có quyền Admin hoặc phiên hết hạn" }, { status: 403 });
+
+      const users = await listAllUsers(env);
+      const vipKeys = await listAllVipKeys(env);
+      const giftcodes = await listAllGiftcodes(env);
+      const config = await getConfigRecord(env);
+      return Response.json({ ok: true, users: users, vipKeys: vipKeys, giftcodes: giftcodes, config: config });
+    }
+
+    if (url.pathname === "/api/admin/config" && request.method === "POST") {
+      try {
+        const body = await request.json();
+        const adminUser = await verifyAdminSession(env, body.adminUsername, body.sessionToken);
+        if (!adminUser) return Response.json({ ok: false, error: "Không có quyền Admin hoặc phiên hết hạn" }, { status: 403 });
+
+        const currentCfg = await getConfigRecord(env);
+        const nextConfig = Object.assign({}, currentCfg, body.config || {});
+        await env.ZEUSS_KV.put("store:config", JSON.stringify(nextConfig));
+        return Response.json({ ok: true, config: nextConfig });
+      } catch (err) {
+        return Response.json({ ok: false, error: String(err) }, { status: 500 });
+      }
+    }
+
+    if (url.pathname === "/api/admin/key" && request.method === "POST") {
+      try {
+        const body = await request.json();
+        const adminUser = await verifyAdminSession(env, body.adminUsername, body.sessionToken);
+        if (!adminUser) return Response.json({ ok: false, error: "Không có quyền Admin hoặc phiên hết hạn" }, { status: 403 });
+
+        let code = normCode(body.customKey);
+        if (!code) {
+          for (let attempt = 0; attempt < 10; attempt++) {
+            const candidate = "ZEUSS-VIP-" + Math.random().toString(36).substring(2, 6).toUpperCase() + "-" + Math.random().toString(36).substring(2, 6).toUpperCase();
+            const exists = await getVipKeyRecord(env, candidate);
+            if (!exists) {
+              code = candidate;
+              break;
+            }
+          }
+          if (!code) return Response.json({ ok: false, error: "Không tạo được mã Key duy nhất" }, { status: 500 });
+        } else {
+          const exists = await getVipKeyRecord(env, code);
+          if (exists) return Response.json({ ok: false, error: "Mã Key này đã tồn tại!" }, { status: 409 });
+        }
+
+        const durVal = parseInt(body.durVal, 10);
+        const durUnit = body.durUnit === "days" ? "days" : "hours";
+        if (!durVal || durVal <= 0) return Response.json({ ok: false, error: "Thời hạn không hợp lệ" }, { status: 400 });
+
+        const basePkg = String(body.pkgName || "Key VIP Tùy Chỉnh").trim();
+        const totalHours = durUnit === "days" ? durVal * 24 : durVal;
+
+        const keyInfo = await saveVipKeyRecord(env, code, {
+          pkgName: basePkg + " (" + durVal + " " + (durUnit === "days" ? "Ngày" : "Giờ") + ")",
+          hours: totalHours,
+          used: false,
+          usedBy: null,
+          createdBy: adminUser.username
+        });
+
+        return Response.json({ ok: true, key: code, keyInfo: keyInfo });
+      } catch (err) {
+        return Response.json({ ok: false, error: String(err) }, { status: 500 });
+      }
+    }
+
+    if (url.pathname === "/api/admin/balance" && request.method === "POST") {
+      try {
+        const body = await request.json();
+        const adminUser = await verifyAdminSession(env, body.adminUsername, body.sessionToken);
+        if (!adminUser) return Response.json({ ok: false, error: "Không có quyền Admin hoặc phiên hết hạn" }, { status: 403 });
+
+        const targetUser = await getUserRecord(env, body.targetUsername);
+        if (!targetUser) return Response.json({ ok: false, error: "Không tìm thấy tài khoản người dùng!" }, { status: 404 });
+
+        const amount = parseInt(body.amount, 10);
+        if (!amount || amount <= 0) return Response.json({ ok: false, error: "Số tiền không hợp lệ!" }, { status: 400 });
+
+        const mode = body.mode === "sub" ? "sub" : "add";
+        const executorName = String(body.executorName || adminUser.username).trim() || adminUser.username;
+        const reason = String(body.reason || (mode === "add" ? "Admin cộng tiền" : "Admin trừ tiền")).trim();
+
+        targetUser.transactions = targetUser.transactions || [];
+        targetUser.activityLogs = targetUser.activityLogs || [];
+
+        if (mode === "add") {
+          targetUser.balance = Number(targetUser.balance || 0) + amount;
+          targetUser.transactions.push({
+            id: "GD" + Date.now().toString().slice(-6),
+            date: new Date().toLocaleString("vi-VN"),
+            direction: "IN",
+            title: "Admin " + executorName + " cộng tiền",
+            amount: amount,
+            detail: "Admin thực hiện: " + executorName + "\nLý do: " + reason
+          });
+          targetUser.activityLogs.push({
+            time: new Date().toLocaleString("vi-VN"),
+            action: "Admin cộng tiền",
+            detail: "+" + amount.toLocaleString("vi-VN") + "đ | Admin: " + executorName + " | Lý do: " + reason
+          });
+        } else {
+          targetUser.balance = Math.max(0, Number(targetUser.balance || 0) - amount);
+          targetUser.transactions.push({
+            id: "GD" + Date.now().toString().slice(-6),
+            date: new Date().toLocaleString("vi-VN"),
+            direction: "OUT",
+            title: "Admin " + executorName + " trừ tiền",
+            amount: amount,
+            detail: "Admin thực hiện: " + executorName + "\nLý do: " + reason
+          });
+          targetUser.activityLogs.push({
+            time: new Date().toLocaleString("vi-VN"),
+            action: "Admin trừ tiền",
+            detail: "-" + amount.toLocaleString("vi-VN") + "đ | Admin: " + executorName + " | Lý do: " + reason
+          });
+        }
+
+        const savedTarget = await saveUserRecord(env, targetUser);
+        return Response.json({ ok: true, targetUsername: savedTarget.username, targetUser: savedTarget });
+      } catch (err) {
+        return Response.json({ ok: false, error: String(err) }, { status: 500 });
+      }
+    }
+
+    if (url.pathname === "/api/admin/lock" && request.method === "POST") {
+      try {
+        const body = await request.json();
+        const adminUser = await verifyAdminSession(env, body.adminUsername, body.sessionToken);
+        if (!adminUser) return Response.json({ ok: false, error: "Không có quyền Admin hoặc phiên hết hạn" }, { status: 403 });
+
+        const targetUser = await getUserRecord(env, body.targetUsername);
+        if (!targetUser) return Response.json({ ok: false, error: "Không tìm thấy tài khoản!" }, { status: 404 });
+        if (normUser(targetUser.username) === normUser(adminUser.username)) {
+          return Response.json({ ok: false, error: "Không thể tự khóa tài khoản đang đăng nhập!" }, { status: 400 });
+        }
+
+        const shouldLock = Boolean(body.locked);
+        const reason = String(body.reason || "Vi phạm quy định").trim();
+        targetUser.locked = shouldLock;
+        targetUser.lockReason = shouldLock ? reason : "";
+        targetUser.activityLogs = targetUser.activityLogs || [];
+        targetUser.activityLogs.push({
+          time: new Date().toLocaleString("vi-VN"),
+          action: shouldLock ? "Admin khóa tài khoản" : "Admin mở khóa tài khoản",
+          detail: shouldLock ? ("Lý do: " + reason) : "Đã mở khóa"
+        });
+
+        const savedTarget = await saveUserRecord(env, targetUser);
+        return Response.json({ ok: true, targetUsername: savedTarget.username, targetUser: savedTarget });
+      } catch (err) {
+        return Response.json({ ok: false, error: String(err) }, { status: 500 });
+      }
+    }
+
+    if (url.pathname === "/api/admin/giftcode" && request.method === "POST") {
+      try {
+        const body = await request.json();
+        const adminUser = await verifyAdminSession(env, body.adminUsername, body.sessionToken);
+        if (!adminUser) return Response.json({ ok: false, error: "Không có quyền Admin hoặc phiên hết hạn" }, { status: 403 });
+
+        const code = normCode(body.code);
+        const amount = parseInt(body.amount, 10);
+        if (!code || !amount || amount <= 0) {
+          return Response.json({ ok: false, error: "Mã Giftcode hoặc giá trị không hợp lệ" }, { status: 400 });
+        }
+
+        const existing = await getGiftcodeRecord(env, code);
+        const gift = await saveGiftcodeRecord(env, code, {
+          amount: amount,
+          usedBy: (existing && existing.usedBy) || []
+        });
+
+        return Response.json({ ok: true, gift: gift });
+      } catch (err) {
+        return Response.json({ ok: false, error: String(err) }, { status: 500 });
+      }
+    }
+
+    if (url.pathname === "/api/predict") {
+      const game = (url.searchParams.get("game") || "betvip").toLowerCase();
+      const mode = (url.searchParams.get("mode") || "tx").toLowerCase();
+
+      const envMap = {
+        "betvip:tx": env.BETVIP_TX_URL,
+        "betvip:md5": env.BETVIP_MD5_URL,
+        "lc79:tx": env.LC79_TX_URL,
+        "lc79:md5": env.LC79_MD5_URL
+      };
+
+      const targetUrl = envMap[game + ":" + mode];
+      if (!targetUrl) {
+        return Response.json({ ok: false, error: "Chưa cấu hình biến môi trường cho " + game.toUpperCase() + " " + mode.toUpperCase() }, { status: 400 });
+      }
+
+      try {
+        const sep = targetUrl.indexOf("?") !== -1 ? "&" : "?";
+        const up = await fetch(targetUrl + sep + "_t=" + Date.now(), {
+          headers: { Accept: "application/json, text/plain, */*" }
+        });
+        const rawText = await up.text();
+        let parsed = null;
+        try {
+          parsed = JSON.parse(rawText);
+        } catch {
+          parsed = { prediction: rawText.trim() };
+        }
+        return Response.json({ ok: true, data: parsed });
+      } catch (err) {
+        return Response.json({ ok: false, error: "Không gọi được API dự đoán", detail: String(err) }, { status: 502 });
+      }
+    }
+
+    return new Response("Not Found", { status: 404 });
+  }
+};
