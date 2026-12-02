@@ -9,846 +9,2046 @@ const HTML_PAGE = `<!DOCTYPE html>
     <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
     <style>
         :root {
-            --primary: #22d3ee;
-            --secondary: #38bdf8;
-            --sand: #fde68a;
-            --coral: #fb7185;
-            --gold: #f59e0b;
-            --dark: #071e2b;
-            --card: rgba(7, 29, 43, 0.78);
-            --card-solid: #092436;
-            --darker: #04131d;
-            --light: #f0fdfa;
-            --gray: #99c2cf;
-            --border: rgba(103, 232, 249, 0.24);
-            --success: #2dd4bf;
-            --danger: #f43f5e;
-            --warning: #fbbf24;
+            --primary: #00f2fe;
+            --secondary: #4facfe;
+            --accent: #8b5cf6;
+            --gold: #fbbf24;
+            --dark: #0f172a;
+            --card: rgba(15, 23, 42, 0.88);
+            --card-solid: #11192e;
+            --darker: #050914;
+            --light: #f8fafc;
+            --gray: #94a3b8;
+            --border: rgba(0, 242, 254, 0.18);
+            --success: #10b981;
+            --danger: #ef4444;
+            --warning: #f59e0b;
         }
 
         * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Be Vietnam Pro', sans-serif; }
         body {
-            background:
-                radial-gradient(circle at 12% 10%, rgba(34, 211, 238, 0.22) 0%, transparent 38%),
-                radial-gradient(circle at 88% 14%, rgba(251, 113, 133, 0.16) 0%, transparent 36%),
-                radial-gradient(ellipse at 50% 100%, rgba(253, 230, 138, 0.14) 0%, rgba(6, 26, 39, 0.96) 55%, var(--darker) 100%);
+            background: radial-gradient(circle at top right, #0e1c38 0%, var(--darker) 48%, #03060e 100%);
             color: var(--light);
             min-height: 100vh;
             overflow-x: hidden;
         }
-        .container { max-width: 1220px; margin: 0 auto; padding: 0 16px 60px; }
+        ::-webkit-scrollbar { width: 6px; height: 6px; }
+        ::-webkit-scrollbar-track { background: var(--darker); }
+        ::-webkit-scrollbar-thumb { background: rgba(0, 242, 254, 0.35); border-radius: 99px; }
+
+        .container { max-width: 1220px; margin: 0 auto; padding: 0 16px; }
         .hidden { display: none !important; }
 
+        /* Buttons */
         .btn {
-            padding: 11px 19px; border-radius: 13px; border: 1px solid rgba(255,255,255,0.14);
-            font-weight: 700; cursor: pointer; transition: 0.2s; font-size: 13.5px;
+            padding: 11px 18px; border-radius: 11px; border: none; font-weight: 700;
+            cursor: pointer; transition: all 0.22s ease; font-size: 13.5px;
             display: inline-flex; align-items: center; justify-content: center; gap: 8px;
         }
         .btn-primary {
-            background: linear-gradient(135deg, #22d3ee 0%, #0ea5e9 55%, #fde68a 145%);
-            color: #031926;
+            background: linear-gradient(135deg, var(--primary), var(--secondary));
+            color: #030712; box-shadow: 0 4px 18px rgba(0, 242, 254, 0.28);
         }
-        .btn-success { background: linear-gradient(135deg, #14b8a6 0%, #0d9488 100%); color: #f0fdfa; }
-        .btn-warning { background: linear-gradient(135deg, #fde68a 0%, #f59e0b 100%); color: #1c1917; }
-        .btn-dark { background: rgba(12, 42, 61, 0.8); color: #e0f2fe; border: 1px solid rgba(125, 211, 252, 0.25); }
+        .btn-primary:hover { transform: translateY(-2px); box-shadow: 0 8px 25px rgba(0, 242, 254, 0.45); }
+        .btn-success { background: linear-gradient(135deg, #10b981, #059669); color: #fff; }
+        .btn-danger { background: linear-gradient(135deg, #ef4444, #dc2626); color: #fff; }
+        .btn-warning { background: linear-gradient(135deg, #f59e0b, #d97706); color: #000; }
+        .btn-dark { background: #1e293b; color: #e2e8f0; border: 1px solid rgba(255,255,255,0.08); }
+        .btn-dark:hover { background: #273549; border-color: var(--primary); }
 
+        /* Header */
         header {
-            background: rgba(5, 22, 34, 0.82); backdrop-filter: blur(16px);
-            position: sticky; top: 0; z-index: 100; border-bottom: 1px solid var(--border);
+            background: rgba(5, 9, 20, 0.86); backdrop-filter: blur(16px);
+            position: sticky; top: 0; z-index: 100;
+            border-bottom: 1px solid var(--border);
+            box-shadow: 0 4px 30px rgba(0, 0, 0, 0.45);
         }
         .header-inner { display: flex; justify-content: space-between; align-items: center; height: 74px; }
         .header-left { display: flex; align-items: center; gap: 14px; }
         .menu-btn {
-            width: 42px; height: 42px; border-radius: 13px;
-            background: rgba(34,211,238,0.14); border: 1px solid var(--border);
-            color: var(--sand); font-size: 18px; cursor: pointer;
+            width: 42px; height: 42px; border-radius: 12px; background: rgba(0, 242, 254, 0.08);
+            border: 1px solid var(--border); display: flex; align-items: center; justify-content: center;
+            font-size: 20px; cursor: pointer; color: var(--primary); transition: 0.2s;
         }
-        .logo { display: flex; align-items: center; gap: 10px; text-decoration: none; }
-        .logo img { height: 44px; width: 44px; border-radius: 12px; object-fit: cover; border: 1.5px solid var(--sand); }
-        .logo-text { font-weight: 900; font-size: 20px; color: var(--primary); }
+        .menu-btn:hover { background: rgba(0, 242, 254, 0.18); transform: scale(1.04); }
+        .logo { display: flex; align-items: center; gap: 10px; cursor: pointer; text-decoration: none; }
+        .logo img {
+            height: 46px; width: 46px; border-radius: 12px; object-fit: cover;
+            border: 1.5px solid var(--primary); box-shadow: 0 0 15px rgba(0, 242, 254, 0.35);
+        }
+        .logo-text {
+            font-weight: 900; font-size: 20px; letter-spacing: 0.8px;
+            background: linear-gradient(90deg, #fff, var(--primary));
+            -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+        }
         .header-right { display: flex; align-items: center; gap: 10px; }
         .music-pill {
-            background: rgba(253, 230, 138, 0.12); border: 1px solid rgba(253, 230, 138, 0.34);
-            color: var(--sand); padding: 8px 13px; border-radius: 99px; font-size: 12px; font-weight: 700; cursor: pointer;
+            background: rgba(139, 92, 246, 0.14); border: 1px solid rgba(139, 92, 246, 0.35);
+            color: #c4b5fd; padding: 7px 12px; border-radius: 99px; font-size: 12px;
+            font-weight: 700; cursor: pointer; display: flex; align-items: center; gap: 6px; transition: 0.2s;
         }
-        .music-pill.playing { background: rgba(45, 212, 191, 0.2); color: #99f6e4; }
+        .music-pill.playing {
+            background: rgba(16, 185, 129, 0.16); border-color: rgba(16, 185, 129, 0.45); color: #6ee7b7;
+        }
         .balance-badge {
-            background: rgba(34,211,238,0.16); border: 1px solid rgba(103, 232, 249, 0.4);
-            padding: 8px 15px; border-radius: 99px; font-weight: 800; color: #e0f2fe; font-size: 13px; cursor: pointer;
+            background: rgba(0, 242, 254, 0.1); border: 1px solid rgba(0, 242, 254, 0.35);
+            padding: 7px 14px; border-radius: 99px; font-weight: 800; color: var(--primary);
+            font-size: 13px; display: flex; align-items: center; gap: 6px; cursor: pointer;
         }
-        .user-avatar-header { width: 40px; height: 40px; border-radius: 50%; border: 2px solid var(--sand); object-fit: cover; cursor: pointer; }
+        .user-avatar-header {
+            width: 40px; height: 40px; border-radius: 50%; border: 2px solid var(--primary);
+            object-fit: cover; cursor: pointer; transition: 0.2s;
+        }
 
-        .sidebar-overlay { position: fixed; inset: 0; background: rgba(2, 13, 21, 0.72); z-index: 999; display: none; }
+        /* Sidebar Menu */
+        .sidebar-overlay {
+            position: fixed; inset: 0; background: rgba(0, 0, 0, 0.68);
+            backdrop-filter: blur(4px); z-index: 999; display: none;
+        }
         .sidebar-overlay.active { display: block; }
         .sidebar {
             position: fixed; top: 0; left: -320px; width: 295px; height: 100vh;
-            background: linear-gradient(180deg, #092638 0%, #051622 100%);
-            z-index: 1000; transition: 0.28s; padding: 20px 15px; border-right: 1px solid var(--border);
-            display: flex; flex-direction: column;
+            background: linear-gradient(180deg, #0c1428 0%, #070c1a 100%);
+            z-index: 1000; transition: 0.32s cubic-bezier(0.4, 0, 0.2, 1);
+            padding: 20px 15px; border-right: 1px solid var(--border);
+            display: flex; flex-direction: column; overflow-y: auto;
         }
         .sidebar.active { left: 0; }
         .sidebar-profile-card {
-            background: rgba(255, 255, 255, 0.04); border: 1px solid var(--border);
-            border-radius: 18px; padding: 16px 12px; text-align: center; margin-bottom: 14px;
+            background: rgba(255, 255, 255, 0.03); border: 1px solid var(--border);
+            border-radius: 16px; padding: 16px 12px; text-align: center; margin-bottom: 14px;
         }
-        .profile-avatar { width: 68px; height: 68px; border-radius: 50%; border: 2px solid var(--sand); margin: 0 auto 8px; object-fit: cover; display: block; }
-        .role-tag, .vip-pill-small { display: inline-block; margin-top: 5px; padding: 3px 10px; border-radius: 99px; font-size: 11px; font-weight: 800; }
-        .role-tag { background: rgba(34, 211, 238, 0.16); color: var(--primary); }
-        .vip-pill-small { background: rgba(253, 230, 138, 0.18); color: var(--sand); }
-        .sidebar-menu { display: flex; flex-direction: column; gap: 6px; flex: 1; }
+        .profile-avatar {
+            width: 70px; height: 70px; border-radius: 50%; border: 2.5px solid var(--primary);
+            margin: 0 auto 8px; object-fit: cover; display: block;
+            box-shadow: 0 0 20px rgba(0, 242, 254, 0.25);
+        }
+        .role-tag {
+            display: inline-block; margin-top: 5px; padding: 3px 10px; border-radius: 99px;
+            font-size: 11px; font-weight: 700; background: rgba(0, 242, 254, 0.14); color: var(--primary);
+        }
+        .vip-pill-small {
+            display: inline-block; margin-top: 5px; padding: 3px 10px; border-radius: 99px;
+            font-size: 11px; font-weight: 800; background: rgba(251, 191, 36, 0.16); color: #fbbf24;
+        }
+        .sidebar-menu { display: flex; flex-direction: column; gap: 3px; flex: 1; }
         .sidebar-menu a {
             display: flex; align-items: center; gap: 12px; padding: 11px 14px;
-            color: #e0f2fe; text-decoration: none; border-radius: 12px; font-weight: 600; font-size: 13.5px;
+            color: #e2e8f0; text-decoration: none; border-radius: 11px;
+            transition: 0.2s; font-weight: 600; font-size: 13.5px;
         }
-        .sidebar-menu a:hover { background: rgba(34, 211, 238, 0.16); color: #fff; }
-        .sidebar-divider { height: 1px; background: rgba(153, 194, 207, 0.16); margin: 8px 0; }
-        .sidebar-logout { background: rgba(251, 113, 133, 0.16) !important; color: #fecdd3 !important; }
+        .sidebar-menu a i { width: 20px; text-align: center; color: var(--primary); font-size: 15px; }
+        .sidebar-menu a:hover, .sidebar-menu a.active-link {
+            background: linear-gradient(90deg, rgba(0, 242, 254, 0.16), rgba(79, 172, 254, 0.05));
+            color: var(--primary); transform: translateX(3px);
+        }
+        .sidebar-divider { height: 1px; background: rgba(255,255,255,0.08); margin: 8px 0; }
+        .sidebar-logout {
+            margin-top: auto !important;
+            background: rgba(239, 68, 68, 0.12) !important;
+            border: 1px solid rgba(239, 68, 68, 0.28);
+            color: #fca5a5 !important;
+        }
+        .sidebar-logout i { color: #ef4444 !important; }
 
+        /* Hero Banner */
         .hero-banner {
-            width: 100%; height: 240px;
+            width: 100%; height: 260px;
             background: url('https://cdn.phototourl.com/anon/2026-12-02-0c7860aa-a9cc-475a-98ee-7563c8a09d6b.gif') center/cover no-repeat;
-            border-radius: 22px; margin-top: 20px; position: relative; overflow: hidden;
-            display: flex; align-items: center; justify-content: center; border: 1.5px solid rgba(253, 230, 138, 0.38);
+            border-radius: 20px; margin-top: 20px; position: relative; overflow: hidden;
+            display: flex; align-items: center; justify-content: center;
+            border: 1.5px solid rgba(0, 242, 254, 0.35);
+            box-shadow: 0 15px 40px rgba(0, 0, 0, 0.55);
         }
-        .hero-banner::after { content: ""; position: absolute; inset: 0; background: linear-gradient(180deg, rgba(6,42,62,0.3), rgba(4,20,32,0.9)); }
-        .hero-overlay-content { position: relative; z-index: 2; text-align: center; padding: 18px; }
+        .hero-banner::after {
+            content: ""; position: absolute; inset: 0;
+            background: linear-gradient(180deg, rgba(5,9,20,0.22) 0%, rgba(5,9,20,0.84) 100%);
+        }
+        .hero-overlay-content { position: relative; z-index: 2; text-align: center; padding: 20px; }
         .hero-pill {
             display: inline-block; padding: 5px 14px; border-radius: 99px;
-            background: rgba(253, 230, 138, 0.2); border: 1px solid rgba(253, 230, 138, 0.5);
-            color: var(--sand); font-size: 12px; font-weight: 800; margin-bottom: 8px;
+            background: rgba(0, 242, 254, 0.18); border: 1px solid rgba(0, 242, 254, 0.45);
+            color: var(--primary); font-size: 12px; font-weight: 800; letter-spacing: 1px; margin-bottom: 10px;
         }
-        .hero-banner h1 { font-size: clamp(24px, 4vw, 38px); font-weight: 900; }
-        .hero-sub { color: #e0f2fe; font-size: 13.5px; margin-top: 6px; }
+        .hero-banner h1 { font-size: clamp(24px, 4vw, 40px); font-weight: 900; text-shadow: 0 4px 18px rgba(0,0,0,0.9); }
+        .hero-sub { color: #cbd5e1; font-size: 14px; margin-top: 6px; }
 
-        .quick-actions { display: grid; grid-template-columns: repeat(4, 1fr); gap: 11px; margin: 18px 0 28px; }
+        /* Quick Action Bar */
+        .quick-actions {
+            display: grid; grid-template-columns: repeat(5, 1fr); gap: 10px; margin-top: 18px;
+        }
         @media (max-width: 900px) { .quick-actions { grid-template-columns: repeat(2, 1fr); } }
         .quick-card {
-            background: var(--card); border: 1px solid var(--border); border-radius: 16px;
-            padding: 13px 15px; display: flex; align-items: center; gap: 12px; cursor: pointer;
+            background: var(--card); border: 1px solid var(--border); border-radius: 14px;
+            padding: 13px 14px; display: flex; align-items: center; gap: 11px;
+            cursor: pointer; transition: 0.2s;
         }
-        .quick-card:hover { border-color: var(--sand); }
+        .quick-card:hover { border-color: var(--primary); transform: translateY(-2px); background: rgba(0,242,254,0.06); }
         .quick-icon {
-            width: 40px; height: 40px; border-radius: 12px; background: rgba(34,211,238,0.14);
+            width: 38px; height: 38px; border-radius: 10px; background: rgba(0,242,254,0.12);
             color: var(--primary); display: flex; align-items: center; justify-content: center; font-size: 16px; flex-shrink: 0;
         }
-        .quick-card h4 { font-size: 13.5px; font-weight: 700; color: #fff; }
+        .quick-card h4 { font-size: 13.5px; font-weight: 700; }
         .quick-card p { font-size: 11px; color: var(--gray); margin-top: 2px; }
 
-        .section-title { font-size: 20px; font-weight: 800; color: #fff; margin-bottom: 16px; display: flex; align-items: center; gap: 10px; }
-        .games-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 20px; margin-bottom: 34px; }
-        .game-card {
-            background: linear-gradient(155deg, rgba(12, 47, 68, 0.88), rgba(6, 25, 39, 0.94));
-            border-radius: 22px; border: 1.5px solid rgba(103, 232, 249, 0.25); padding: 22px;
-            display: flex; flex-direction: column; justify-content: space-between;
+        /* Section Title */
+        .section-title {
+            font-size: 20px; font-weight: 800; color: #fff; margin-bottom: 16px;
+            display: flex; align-items: center; gap: 10px;
         }
-        .game-card-top { display: flex; align-items: center; gap: 16px; margin-bottom: 16px; }
+        .section-title span {
+            background: linear-gradient(90deg, var(--primary), var(--secondary));
+            -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+        }
+
+        /* Game Lobby Cards (BET VIP & LC79) */
+        .games-grid {
+            display: grid; grid-template-columns: repeat(auto-fit, minmax(330px, 1fr));
+            gap: 22px; margin-bottom: 50px;
+        }
+        .game-card {
+            background: linear-gradient(160deg, #131d36 0%, #0b1224 100%);
+            border-radius: 20px; overflow: hidden;
+            border: 1.5px solid rgba(0, 242, 254, 0.22);
+            transition: 0.3s; position: relative; padding: 24px;
+            display: flex; flex-direction: column; justify-content: space-between;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.4);
+        }
+        .game-card:hover {
+            transform: translateY(-6px); border-color: var(--primary);
+            box-shadow: 0 16px 38px rgba(0, 242, 254, 0.22);
+        }
+        .game-card-top {
+            display: flex; align-items: center; gap: 18px; margin-bottom: 18px;
+        }
         .game-logo-wrap {
-            width: 78px; height: 78px; border-radius: 18px; background: rgba(255,255,255,0.06);
-            border: 1.5px solid rgba(253,230,138,0.4); padding: 8px; display: flex; align-items: center; justify-content: center; flex-shrink: 0;
+            width: 82px; height: 82px; border-radius: 18px;
+            background: rgba(255,255,255,0.04); border: 1.5px solid rgba(0,242,254,0.35);
+            padding: 8px; display: flex; align-items: center; justify-content: center; flex-shrink: 0;
+            box-shadow: 0 6px 20px rgba(0, 242, 254, 0.16);
         }
         .game-logo-wrap img { width: 100%; height: 100%; object-fit: contain; border-radius: 12px; }
-        .game-meta h3 { font-size: 21px; font-weight: 900; }
-        .game-subtitle { color: var(--sand); font-weight: 800; font-size: 12.5px; margin-top: 4px; }
+        .game-meta h3 { font-size: 22px; font-weight: 900; letter-spacing: 0.5px; color: #fff; }
+        .game-subtitle {
+            color: var(--primary); font-weight: 800; font-size: 13px;
+            letter-spacing: 0.8px; margin-top: 5px;
+        }
         .game-status-badge {
             display: inline-flex; align-items: center; gap: 6px; margin-top: 8px;
             padding: 4px 10px; border-radius: 99px; font-size: 11px; font-weight: 800;
-            background: rgba(45, 212, 191, 0.16); color: #99f6e4; border: 1px solid rgba(45,212,191,0.38);
         }
+        .badge-online { background: rgba(16, 185, 129, 0.16); color: #34d399; border: 1px solid rgba(16,185,129,0.35); }
+        .badge-maint { background: rgba(239, 68, 68, 0.18); color: #fca5a5; border: 1px solid rgba(239,68,68,0.4); }
         .game-card-footer {
             display: flex; justify-content: space-between; align-items: center;
-            padding-top: 14px; border-top: 1px solid rgba(153, 194, 207, 0.16);
+            padding-top: 16px; border-top: 1px solid rgba(255,255,255,0.08);
         }
 
-        .top-list { display: grid; grid-template-columns: repeat(auto-fit, minmax(290px, 1fr)); gap: 12px; }
+        /* Top Nạp */
+        .top-nap-section { margin-top: 30px; }
+        .top-list { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 12px; }
         .top-item {
             display: flex; justify-content: space-between; align-items: center;
-            background: var(--card); padding: 14px 18px; border-radius: 15px; border-left: 4px solid var(--primary);
+            background: var(--card); padding: 14px 18px; border-radius: 14px;
+            border: 1px solid rgba(255,255,255,0.06); border-left: 4px solid var(--primary);
         }
+        .top-item:nth-child(1) { border-left-color: #ffd700; background: linear-gradient(90deg, rgba(255,215,0,0.12), var(--card-solid)); }
+        .top-item:nth-child(2) { border-left-color: #c0c0c0; }
+        .top-item:nth-child(3) { border-left-color: #cd7f32; }
         .user-info { display: flex; align-items: center; gap: 12px; font-weight: 700; }
-        .avatar { width: 34px; height: 34px; border-radius: 50%; background: #0e344b; display: flex; justify-content: center; align-items: center; font-weight: 800; font-size: 12.5px; }
+        .avatar {
+            width: 36px; height: 36px; border-radius: 50%; background: #1e293b;
+            display: flex; justify-content: center; align-items: center; font-weight: 800; font-size: 13px;
+        }
         .amount { color: var(--success); font-weight: 800; font-size: 15px; }
 
+        /* Modals */
         .modal {
-            position: fixed; inset: 0; background: rgba(2, 13, 21, 0.84);
+            position: fixed; inset: 0; background: rgba(0,0,0,0.84); backdrop-filter: blur(6px);
             z-index: 10002; display: none; justify-content: center; align-items: center; padding: 16px;
         }
-        .modal.is-open { display: flex !important; }
+        .modal.active { display: flex !important; }
         .modal-content {
-            background: linear-gradient(170deg, #0b2b3f 0%, #071b28 100%);
-            padding: 24px; border-radius: 22px; width: 100%; max-width: 540px;
-            border: 1.5px solid rgba(103,232,249,0.35); text-align: center; max-height: 92vh; overflow-y: auto;
+            background: var(--card-solid); padding: 24px; border-radius: 20px; width: 100%;
+            max-width: 500px; border: 1.5px solid var(--primary); text-align: center;
+            max-height: 92vh; overflow-y: auto; box-shadow: 0 25px 60px rgba(0,0,0,0.75);
         }
         .modal-header {
             display: flex; justify-content: space-between; align-items: center;
-            margin-bottom: 16px; padding-bottom: 12px; border-bottom: 1px solid rgba(153,194,207,0.16);
+            margin-bottom: 16px; padding-bottom: 12px; border-bottom: 1px solid rgba(255,255,255,0.08);
         }
-        .modal-header h3 { color: var(--sand); font-size: 18px; font-weight: 800; }
-        .close-x { background: rgba(255,255,255,0.08); border: 1px solid rgba(255,255,255,0.14); color: #fff; width: 34px; height: 34px; border-radius: 10px; cursor: pointer; }
+        .modal-header h3 { color: var(--primary); font-size: 18px; font-weight: 800; }
+        .close-x {
+            background: rgba(255,255,255,0.07); border: none; color: #fff; width: 32px; height: 32px;
+            border-radius: 8px; cursor: pointer; font-size: 16px;
+        }
 
-        .vip-pkg-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; text-align: left; }
+        /* VIP Packages Grid */
+        .vip-pkg-grid {
+            display: grid; grid-template-columns: 1fr 1fr; gap: 12px; text-align: left;
+        }
         @media (max-width: 560px) { .vip-pkg-grid { grid-template-columns: 1fr; } }
         .vip-pkg-card {
-            background: rgba(12, 42, 61, 0.72); border: 1.5px solid rgba(103,232,249,0.16);
-            border-radius: 16px; padding: 15px; display: flex; flex-direction: column; justify-content: space-between;
+            background: #18223a; border: 1.5px solid rgba(255,255,255,0.08);
+            border-radius: 15px; padding: 16px; position: relative; transition: 0.2s;
+            display: flex; flex-direction: column; justify-content: space-between;
         }
-        .vip-pkg-name { font-size: 15.5px; font-weight: 800; color: #fff; }
-        .vip-pkg-price { font-size: 19px; font-weight: 900; color: var(--primary); margin: 4px 0 6px; }
-        .vip-pkg-desc { font-size: 12px; color: var(--gray); margin-bottom: 12px; }
+        .vip-pkg-card:hover { border-color: var(--primary); transform: translateY(-2px); }
+        .vip-pkg-card.recommended {
+            border-color: var(--gold);
+            background: linear-gradient(160deg, rgba(251, 191, 36, 0.12), #18223a);
+        }
+        .rec-tag {
+            position: absolute; top: -10px; right: 12px;
+            background: linear-gradient(135deg, #fbbf24, #f59e0b);
+            color: #000; font-size: 10px; font-weight: 900; padding: 3px 10px; border-radius: 99px;
+        }
+        .vip-pkg-name { font-size: 16px; font-weight: 800; color: #fff; margin-bottom: 4px; }
+        .vip-pkg-price { font-size: 20px; font-weight: 900; color: var(--primary); margin-bottom: 6px; }
+        .vip-pkg-desc { font-size: 12px; color: var(--gray); line-height: 1.5; margin-bottom: 14px; }
 
-        .pred-tabs { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 14px; }
+        /* Prediction Modal UI */
+        .pred-tabs {
+            display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 16px;
+        }
         .pred-tab {
-            padding: 11px; border-radius: 12px; border: 1px solid rgba(103,232,249,0.2);
-            background: rgba(12, 42, 61, 0.72); color: #bae6fd; font-weight: 800; cursor: pointer;
+            padding: 11px; border-radius: 12px; border: 1.5px solid rgba(255,255,255,0.1);
+            background: #18223a; color: #cbd5e1; font-weight: 800; cursor: pointer; font-size: 13.5px;
         }
-        .pred-tab.active { background: linear-gradient(135deg, var(--primary), var(--sand)); color: #041926; }
-        .pred-screen { background: rgba(5, 20, 31, 0.88); border: 1.5px solid rgba(103,232,249,0.28); border-radius: 18px; padding: 20px; }
-        .pred-result-big { font-size: 34px; font-weight: 900; margin: 14px 0; padding: 14px; border-radius: 15px; }
-        .res-tai { background: rgba(251, 113, 133, 0.24); color: #fda4af; border: 1.5px solid rgba(251, 113, 133, 0.6); }
-        .res-xiu { background: rgba(56, 189, 248, 0.24); color: #7dd3fc; border: 1.5px solid rgba(56, 189, 248, 0.6); }
-        .res-wait { background: rgba(153, 194, 207, 0.14); color: #e0f2fe; border: 1px solid rgba(153,194,207,0.3); }
+        .pred-tab.active {
+            background: linear-gradient(135deg, var(--primary), var(--secondary));
+            color: #000; border-color: transparent;
+        }
+        .pred-screen {
+            background: #0b1121; border: 1.5px solid rgba(0,242,254,0.28);
+            border-radius: 16px; padding: 20px; text-align: center;
+        }
+        .pred-result-big {
+            font-size: 36px; font-weight: 900; margin: 14px 0; padding: 14px;
+            border-radius: 14px; letter-spacing: 2px;
+        }
+        @keyframes blinkTai {
+            0%, 100% { opacity: 1; text-shadow: 0 0 18px rgba(239, 68, 68, 0.9), 0 0 36px rgba(239, 68, 68, 0.55); transform: scale(1); }
+            50% { opacity: 0.25; text-shadow: none; transform: scale(0.97); }
+        }
+        @keyframes blinkXiu {
+            0%, 100% { opacity: 1; text-shadow: 0 0 18px rgba(59, 130, 246, 0.9), 0 0 36px rgba(59, 130, 246, 0.55); transform: scale(1); }
+            50% { opacity: 0.25; text-shadow: none; transform: scale(0.97); }
+        }
+        .res-tai {
+            background: linear-gradient(145deg, rgba(239, 68, 68, 0.22), rgba(153, 27, 27, 0.12));
+            color: #ef4444;
+            border: 1.5px solid rgba(239, 68, 68, 0.55);
+            animation: blinkTai 0.9s infinite ease-in-out;
+        }
+        .res-xiu {
+            background: linear-gradient(145deg, rgba(59, 130, 246, 0.22), rgba(30, 64, 175, 0.12));
+            color: #3b82f6;
+            border: 1.5px solid rgba(59, 130, 246, 0.55);
+            animation: blinkXiu 0.9s infinite ease-in-out;
+        }
+        .res-wait { background: rgba(148, 163, 184, 0.12); color: #cbd5e1; border: 1px solid rgba(148,163,184,0.3); }
 
+        /* Form Elements */
         .form-group { margin-bottom: 13px; text-align: left; }
-        .form-group label { display: block; margin-bottom: 5px; font-weight: 700; font-size: 13px; color: #bae6fd; }
-        .form-group input, .form-group textarea {
-            width: 100%; padding: 11px 13px; background: rgba(7, 29, 43, 0.9);
-            border: 1px solid rgba(103,232,249,0.25); border-radius: 11px; color: #fff; font-size: 14px; outline: none;
+        .form-group label { display: block; margin-bottom: 5px; font-weight: 700; font-size: 13px; color: #cbd5e1; }
+        .form-group input, .form-group textarea, .form-group select {
+            width: 100%; padding: 11px 13px; background: #1a243d; border: 1px solid #334155;
+            border-radius: 10px; color: #fff; font-size: 14px; outline: none;
         }
-        .info-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; text-align: left; margin-bottom: 16px; }
-        .info-card { background: rgba(12, 42, 61, 0.72); border: 1px solid rgba(103,232,249,0.15); padding: 11px 13px; border-radius: 13px; }
-        .info-card .lbl { font-size: 11px; color: var(--gray); margin-bottom: 4px; }
-        .info-card .val { font-size: 13px; font-weight: 700; color: #fff; }
-        .qr-box { background: #fff; padding: 12px; border-radius: 14px; display: inline-flex; margin-top: 8px; }
-        .bank-info { text-align: left; background: rgba(12, 42, 61, 0.78); padding: 14px; border-radius: 13px; margin-top: 12px; font-size: 13px; line-height: 1.7; }
+        .form-group input:focus, .form-group textarea:focus { border-color: var(--primary); }
 
+        /* Profile Info Grid */
+        .info-grid {
+            display: grid; grid-template-columns: 1fr 1fr; gap: 10px; text-align: left; margin-bottom: 16px;
+        }
+        @media (max-width: 500px) { .info-grid { grid-template-columns: 1fr; } }
+        .info-card {
+            background: #18223a; border: 1px solid rgba(255,255,255,0.06);
+            padding: 11px 13px; border-radius: 12px;
+        }
+        .info-card .lbl { font-size: 11px; color: var(--gray); margin-bottom: 4px; display: flex; align-items: center; gap: 6px; }
+        .info-card .val { font-size: 13px; font-weight: 700; color: #fff; word-break: break-all; }
+
+        /* Deposit QR */
+        .qr-box {
+            background: #fff; padding: 14px; border-radius: 16px; display: inline-flex;
+            align-items: center; justify-content: center; margin-top: 12px;
+            box-shadow: 0 10px 30px rgba(0, 242, 254, 0.22);
+        }
+        .bank-info {
+            text-align: left; background: #18223a; padding: 14px 16px; border-radius: 12px;
+            margin-top: 14px; font-size: 13px; line-height: 1.75; border: 1px solid rgba(255,255,255,0.07);
+        }
+        .bank-info b { color: var(--primary); }
+        .copy-chip {
+            background: rgba(0,242,254,0.14); border: 1px solid rgba(0,242,254,0.35);
+            color: var(--primary); padding: 2px 8px; border-radius: 6px; font-size: 11px;
+            cursor: pointer; margin-left: 6px; font-weight: 700;
+        }
+
+        /* Notice & Auth */
+        #notice-modal {
+            position: fixed; inset: 0; background: rgba(0,0,0,0.82); backdrop-filter: blur(6px);
+            z-index: 9999; display: flex; justify-content: center; align-items: center; padding: 16px;
+        }
+        .notice-box {
+            background: var(--card-solid); padding: 26px; border-radius: 20px;
+            border: 1.5px solid var(--primary); max-width: 480px; width: 100%; text-align: center;
+        }
+        .notice-content {
+            background: rgba(255,255,255,0.04); padding: 15px; border-radius: 12px;
+            margin: 14px 0 18px; text-align: left; white-space: pre-wrap; line-height: 1.6; font-size: 14px;
+        }
         .auth-screen {
-            position: fixed; inset: 0; background: linear-gradient(180deg, #072638 0%, var(--darker) 100%);
+            position: fixed; inset: 0;
+            background: radial-gradient(circle at center, #0e1c38 0%, var(--darker) 75%);
             z-index: 10000; display: flex; justify-content: center; align-items: center; padding: 16px;
         }
         .auth-box {
-            background: rgba(8, 32, 47, 0.92); padding: 32px 26px; border-radius: 24px;
-            border: 1.5px solid rgba(253,230,138,0.38); width: 100%; max-width: 400px; text-align: center;
+            background: var(--card-solid); padding: 34px 28px; border-radius: 22px;
+            border: 1.5px solid var(--primary); width: 100%; max-width: 400px; text-align: center;
         }
-        .auth-logo { width: 68px; height: 68px; border-radius: 18px; border: 2px solid var(--sand); margin: 0 auto 12px; object-fit: cover; }
+        .auth-logo { width: 70px; height: 70px; border-radius: 18px; border: 2px solid var(--primary); margin: 0 auto 12px; object-fit: cover; }
         .auth-box input {
-            width: 100%; padding: 12px 14px; margin-bottom: 12px; background: rgba(5, 20, 31, 0.9);
-            border: 1px solid rgba(103,232,249,0.25); border-radius: 11px; color: #fff; outline: none; font-size: 14px;
+            width: 100%; padding: 12px 14px; margin-bottom: 13px; background: #1a243d;
+            border: 1px solid #334155; border-radius: 10px; color: #fff; outline: none; font-size: 14px;
         }
-        .auth-toggle { margin-top: 14px; font-size: 13px; color: var(--sand); cursor: pointer; font-weight: 700; }
-        .admin-tabs { display: flex; gap: 8px; margin-bottom: 14px; }
+        .auth-toggle { margin-top: 15px; font-size: 13px; color: var(--primary); cursor: pointer; font-weight: 600; }
+
+        /* Admin Panel */
+        #admin-modal {
+            position: fixed; inset: 0; background: rgba(0,0,0,0.88); backdrop-filter: blur(6px);
+            z-index: 10001; display: none; justify-content: center; align-items: center; padding: 16px;
+        }
+        #admin-modal.active { display: flex !important; }
+        .admin-box {
+            background: var(--card-solid); padding: 24px; border-radius: 20px; width: 100%;
+            max-width: 740px; max-height: 92vh; overflow-y: auto; border: 1.5px solid var(--primary);
+        }
+        .admin-tabs {
+            display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 16px;
+            border-bottom: 1px solid rgba(255,255,255,0.08); padding-bottom: 12px;
+        }
         .admin-tab-btn {
-            padding: 8px 14px; border-radius: 10px; border: 1px solid rgba(103,232,249,0.2);
-            background: rgba(12, 42, 61, 0.75); color: #bae6fd; cursor: pointer; font-weight: 700; font-size: 12.5px;
+            padding: 8px 13px; border-radius: 9px; border: 1px solid rgba(255,255,255,0.1);
+            background: #1a243d; color: #cbd5e1; cursor: pointer; font-weight: 700; font-size: 12.5px;
         }
-        .admin-tab-btn.active { background: linear-gradient(135deg, var(--primary), var(--sand)); color: #041926; }
+        .admin-tab-btn.active {
+            background: linear-gradient(135deg, var(--primary), var(--secondary)); color: #000; border-color: transparent;
+        }
         .user-row-item {
             display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px;
-            background: rgba(12, 42, 61, 0.72); padding: 10px 14px; border-radius: 12px; margin-bottom: 8px; font-size: 13px;
+            background: #18223a; padding: 10px 14px; border-radius: 10px; margin-bottom: 8px; font-size: 13px;
         }
+        .tx-item {
+            background: #18223a; border: 1px solid rgba(255,255,255,0.06);
+            border-radius: 12px; padding: 13px; margin-bottom: 10px; text-align: left; font-size: 13px;
+        }
+        .tx-badge { display: inline-block; padding: 3px 9px; border-radius: 99px; font-size: 11px; font-weight: 800; }
+        .tx-in { background: rgba(16,185,129,0.16); color: #34d399; }
+        .tx-out { background: rgba(239,68,68,0.16); color: #f87171; }
     </style>
 </head>
 <body>
+
+    <!-- AUDIO NHẠC NỀN -->
     <audio id="bg-music" loop preload="auto">
-        <source src="https://anytourl.com/s/89449965981754106" type="audio/mpeg">
+        <source src="https://www.image2url.com/r2/default/audio/1795778850580-e48d61df-8f5f-4908-82f2-fa6326bdb4a6.mp3" type="audio/mpeg">
     </audio>
 
+    <!-- NOTICE MODAL -->
+    <div id="notice-modal" class="hidden">
+        <div class="notice-box">
+            <h2 style="color:var(--primary);"><i class="fa-solid fa-bullhorn"></i> THÔNG BÁO ZEUSS SHOP</h2>
+            <div class="notice-content" id="notice-text"></div>
+            <button class="btn btn-primary" style="width:100%;" onclick="closeNotice()">OK, ĐÃ HIỂU</button>
+        </div>
+    </div>
+
+    <!-- AUTH SCREEN -->
     <div id="auth-screen" class="auth-screen">
         <div class="auth-box">
             <img src="https://cdn.phototourl.com/anon/2026-12-02-0a2699bf-66ac-4a37-984f-d8d5de017710.gif" class="auth-logo" alt="ZeusS Logo">
             <h2 id="auth-title" style="color:var(--primary); font-weight:900; margin-bottom:6px;">ĐĂNG NHẬP ZEUSS SHOP</h2>
-            <p style="color:var(--gray); font-size:13px; margin-bottom:18px;">Hệ thống phân tích & dự đoán AI VIP</p>
+            <p style="color:var(--gray); font-size:13px; margin-bottom:20px;">Hệ thống phân tích & dự đoán AI VIP</p>
             <input type="text" id="auth-user" placeholder="Tên tài khoản">
             <input type="tel" id="auth-phone" class="hidden" placeholder="Số điện thoại">
             <input type="email" id="auth-email" class="hidden" placeholder="Địa chỉ Email">
             <input type="password" id="auth-pass" placeholder="Mật khẩu">
-            <button type="button" class="btn btn-primary" style="width:100%;" id="auth-submit-btn">XÁC NHẬN</button>
-            <div class="auth-toggle" id="auth-toggle">Chưa có tài khoản? Đăng ký ngay</div>
-            <div id="auth-err" style="color:#fda4af; font-size:12.5px; margin-top:10px; min-height:18px;"></div>
+            <button class="btn btn-primary" style="width:100%;" onclick="handleAuth()">XÁC NHẬN</button>
+            <div class="auth-toggle" id="auth-toggle" onclick="toggleAuth()">Chưa có tài khoản? Đăng ký ngay</div>
         </div>
     </div>
 
-    <div id="app-main" class="hidden">
-        <div class="sidebar-overlay" id="sidebar-overlay"></div>
-        <aside class="sidebar" id="sidebar">
-            <div class="sidebar-profile-card">
-                <img src="https://cdn.phototourl.com/anon/2026-12-02-0a2699bf-66ac-4a37-984f-d8d5de017710.gif" class="profile-avatar" alt="Avatar">
-                <div id="sb-name" style="font-weight:800;font-size:15px;">User</div>
-                <span class="role-tag" id="sb-role">Thành viên</span>
-                <span class="vip-pill-small" id="sb-vip">Thường</span>
-            </div>
-            <nav class="sidebar-menu">
-                <a href="javascript:void(0)" id="nav-home"><i class="fa-solid fa-house"></i> Trang chủ</a>
-                <a href="javascript:void(0)" id="nav-profile"><i class="fa-solid fa-user"></i> Thông tin cá nhân</a>
-                <a href="javascript:void(0)" id="nav-vip"><i class="fa-solid fa-crown"></i> Mua gói VIP</a>
-                <a href="javascript:void(0)" id="nav-deposit"><i class="fa-solid fa-wallet"></i> Nạp tiền QR</a>
-                <a href="javascript:void(0)" id="admin-menu-link" class="hidden"><i class="fa-solid fa-shield-halved"></i> Quản trị Admin</a>
-                <div class="sidebar-divider"></div>
-                <a href="javascript:void(0)" class="sidebar-logout" id="nav-logout"><i class="fa-solid fa-right-from-bracket"></i> Đăng xuất</a>
-            </nav>
-        </aside>
-
+    <!-- MAIN APP -->
+    <div id="main-app" class="hidden">
         <header>
-            <div class="container header-inner" style="padding-bottom:0;">
+            <div class="container header-inner">
                 <div class="header-left">
-                    <button type="button" class="menu-btn" id="open-menu-btn"><i class="fa-solid fa-bars"></i></button>
-                    <a class="logo" href="javascript:void(0)">
-                        <img src="https://cdn.phototourl.com/anon/2026-12-02-0a2699bf-66ac-4a37-984f-d8d5de017710.gif" alt="Logo">
+                    <div class="menu-btn" onclick="toggleSidebar()"><i class="fa-solid fa-bars"></i></div>
+                    <a href="#" class="logo" onclick="goHome(event)">
+                        <img src="https://cdn.phototourl.com/anon/2026-12-02-0a2699bf-66ac-4a37-984f-d8d5de017710.gif" alt="ZeusS Logo">
                         <span class="logo-text">ZEUSS SHOP</span>
                     </a>
                 </div>
                 <div class="header-right">
-                    <button type="button" class="music-pill" id="music-btn"><i class="fa-solid fa-music"></i> Nhạc</button>
-                    <div class="balance-badge" id="hdr-balance-btn"><i class="fa-solid fa-coins"></i> <span id="hdr-balance">0đ</span></div>
-                    <img src="https://cdn.phototourl.com/anon/2026-12-02-0a2699bf-66ac-4a37-984f-d8d5de017710.gif" class="user-avatar-header" id="hdr-avatar-btn" alt="Avatar">
+                    <div class="music-pill" id="music-toggle-btn" onclick="toggleMusicManual()">
+                        <i class="fa-solid fa-music"></i> <span id="music-status-txt">Nhạc: Tắt</span>
+                    </div>
+                    <div class="balance-badge" onclick="openProfile()">
+                        <i class="fa-solid fa-wallet"></i>
+                        <span id="header-balance">0đ</span>
+                    </div>
+                    <img src="https://cdn.phototourl.com/anon/2026-12-02-9003d036-24fb-4f2e-9a11-0709f2bb4778.jpg" class="user-avatar-header" onclick="openProfile()" title="Hồ Sơ Cá Nhân">
                 </div>
             </div>
         </header>
 
+        <!-- SIDEBAR 3 GẠCH -->
+        <div class="sidebar-overlay" id="sidebar-overlay" onclick="toggleSidebar()"></div>
+        <div class="sidebar" id="sidebar">
+            <div class="sidebar-profile-card">
+                <img src="https://cdn.phototourl.com/anon/2026-12-02-9003d036-24fb-4f2e-9a11-0709f2bb4778.jpg" class="profile-avatar">
+                <h3 id="sidebar-username" style="font-size:17px;">User</h3>
+                <div class="role-tag" id="sidebar-role">Thành viên</div><br>
+                <div class="vip-pill-small" id="sidebar-vip-status">VIP: Chưa Kích Hoạt</div>
+            </div>
+
+            <div class="sidebar-menu">
+                <a href="#" class="active-link" onclick="goHome(event); toggleSidebar();"><i class="fa-solid fa-house"></i> Trang chủ</a>
+                <a href="#" onclick="toggleSidebar(); openBuyVipModal()"><i class="fa-solid fa-crown" style="color:#fbbf24;"></i> Mua Key VIP</a>
+                <a href="#" onclick="toggleSidebar(); openEnterKeyModal()"><i class="fa-solid fa-key" style="color:#34d399;"></i> Nhập Key</a>
+                <a href="#" onclick="toggleSidebar(); openProfile()"><i class="fa-solid fa-id-card"></i> Hồ Sơ Cá Nhân</a>
+                <a href="#" onclick="toggleSidebar(); openDeposit()"><i class="fa-solid fa-qrcode"></i> Nạp tiền</a>
+                <a href="#" onclick="toggleSidebar(); openHistory()"><i class="fa-solid fa-clock-rotate-left"></i> Lịch sử giao dịch</a>
+                <a href="#" onclick="toggleSidebar(); openGiftcode()"><i class="fa-solid fa-gift"></i> Nhập Giftcode</a>
+                <a href="https://t.me/cskhzeuss9" target="_blank" onclick="toggleSidebar()"><i class="fa-brands fa-telegram"></i> Hỗ Trợ (@cskhzeuss9)</a>
+                <a href="#" id="admin-panel-btn" class="hidden" onclick="toggleSidebar(); openAdmin()"><i class="fa-solid fa-shield-halved" style="color: var(--warning);"></i> Admin Panel</a>
+                
+                <div class="sidebar-divider"></div>
+                <a href="#" onclick="logout()" class="sidebar-logout"><i class="fa-solid fa-right-from-bracket"></i> Đăng xuất</a>
+            </div>
+        </div>
+
         <div class="container">
-            <section class="hero-banner">
+            <!-- BANNER -->
+            <div class="hero-banner">
                 <div class="hero-overlay-content">
-                    <span class="hero-pill"><i class="fa-solid fa-bolt"></i> AI ENGINE V4.0</span>
-                    <h1>ZEUSS SHOP — DỰ ĐOÁN VIP</h1>
-                    <p class="hero-sub" id="hero-notice-text">Hệ thống phân tích cầu Tài Xỉu & MD5 thời gian thực</p>
+                    <div class="hero-pill">⚡ CÔNG NGHỆ AI SOI CẦU REALTIME ⚡</div>
+                    <h1>ZEUSS SHOP - TOOL AI SỐ 1</h1>
+                    <p class="hero-sub">Phân tích dữ liệu API trực tiếp · Mở khóa Key VIP tức thì</p>
                 </div>
-            </section>
+            </div>
 
+            <!-- QUICK ACTIONS -->
             <div class="quick-actions">
-                <div class="quick-card" id="qa-vip">
-                    <div class="quick-icon"><i class="fa-solid fa-crown"></i></div>
-                    <div><h4>Nâng cấp VIP</h4><p>Mở khóa dự đoán AI</p></div>
+                <div class="quick-card" onclick="openBuyVipModal()">
+                    <div class="quick-icon" style="color:#fbbf24; background:rgba(251,191,36,0.14);"><i class="fa-solid fa-crown"></i></div>
+                    <div><h4>Mua Key VIP</h4><p>Gói từ 10,000đ</p></div>
                 </div>
-                <div class="quick-card" id="qa-deposit">
+                <div class="quick-card" onclick="openEnterKeyModal()">
+                    <div class="quick-icon" style="color:#34d399; background:rgba(16,185,129,0.14);"><i class="fa-solid fa-key"></i></div>
+                    <div><h4>Nhập Key</h4><p>Kích hoạt gói VIP</p></div>
+                </div>
+                <div class="quick-card" onclick="openDeposit()">
                     <div class="quick-icon"><i class="fa-solid fa-qrcode"></i></div>
-                    <div><h4>Nạp tiền</h4><p>Cộng số dư nhanh</p></div>
+                    <div><h4>Nạp Tiền QR</h4><p>VietQR tự động</p></div>
                 </div>
-                <div class="quick-card" id="qa-profile">
-                    <div class="quick-icon"><i class="fa-solid fa-id-card"></i></div>
-                    <div><h4>Tài khoản</h4><p>Xem gói & số dư</p></div>
+                <div class="quick-card" onclick="openGiftcode()">
+                    <div class="quick-icon" style="color:#f472b6; background:rgba(244,114,182,0.14);"><i class="fa-solid fa-gift"></i></div>
+                    <div><h4>Nhập Giftcode</h4><p>Nhận thưởng ví</p></div>
                 </div>
-                <div class="quick-card" id="admin-quick-card" style="display:none;">
-                    <div class="quick-icon"><i class="fa-solid fa-gear"></i></div>
-                    <div><h4>Admin Panel</h4><p>Quản lý user & shop</p></div>
+                <div class="quick-card" onclick="openProfile()">
+                    <div class="quick-icon" style="color:#a78bfa; background:rgba(139,92,246,0.14);"><i class="fa-solid fa-user-shield"></i></div>
+                    <div><h4>Hồ Sơ Cá Nhân</h4><p>Gói VIP, IP & Bảo mật</p></div>
                 </div>
             </div>
 
-            <h2 class="section-title"><i class="fa-solid fa-gamepad"></i> <span>DANH SÁCH HỆ THỐNG</span></h2>
+            <!-- DANH MỤC DỰ ĐOÁN: BET VIP & LC79 -->
+            <h2 class="section-title" style="margin-top: 32px;"><i class="fa-solid fa-robot" style="color: var(--primary); -webkit-text-fill-color: var(--primary);"></i> <span>DANH MỤC DỰ ĐOÁN AI VIP</span></h2>
             <div class="games-grid">
+                <!-- BET VIP -->
                 <div class="game-card">
                     <div class="game-card-top">
-                        <div class="game-logo-wrap"><img src="https://cdn.phototourl.com/anon/2026-12-02-0a2699bf-66ac-4a37-984f-d8d5de017710.gif" alt="BETVIP"></div>
+                        <div class="game-logo-wrap">
+                            <img src="https://cdn.phototourl.com/anon/2026-12-02-8216f9b5-bb97-42a2-8a60-8ec07eb1a4a8.jpg" alt="BET VIP">
+                        </div>
                         <div class="game-meta">
-                            <h3>BETVIP AI</h3>
-                            <div class="game-subtitle">TÀI XỈU HŨ & MD5</div>
-                            <span class="game-status-badge"><i class="fa-solid fa-circle"></i> HOẠT ĐỘNG</span>
+                            <h3>BET VIP</h3>
+                            <div class="game-subtitle">TÀI XỈU • TÀI XỈU MD5</div>
+                            <div id="betvip-status-badge" class="game-status-badge badge-online">
+                                <i class="fa-solid fa-circle-check"></i> Đang hoạt động
+                            </div>
                         </div>
                     </div>
                     <div class="game-card-footer">
-                        <span style="color:var(--gray);font-size:12.5px;">Cập nhật liên tục</span>
-                        <button type="button" class="btn btn-primary" data-open-game="betvip">Vào dự đoán</button>
+                        <span style="font-size:12.5px; color:var(--gray);"><i class="fa-solid fa-bolt" style="color:var(--primary);"></i> Kết nối API Realtime</span>
+                        <button class="btn btn-primary" onclick="openPrediction('betvip')">
+                            <i class="fa-solid fa-eye"></i> Xem Dự Đoán
+                        </button>
                     </div>
                 </div>
 
+                <!-- LC79 -->
                 <div class="game-card">
                     <div class="game-card-top">
-                        <div class="game-logo-wrap"><img src="https://cdn.phototourl.com/anon/2026-12-02-0c7860aa-a9cc-475a-98ee-7563c8a09d6b.gif" alt="LC79"></div>
+                        <div class="game-logo-wrap">
+                            <img src="https://cdn.phototourl.com/anon/2026-12-02-421e136b-feb0-4da7-81b9-f89b32d79da6.jpg" alt="LC79">
+                        </div>
                         <div class="game-meta">
-                            <h3>LC79 AI</h3>
-                            <div class="game-subtitle">TÀI XỈU HŨ & MD5</div>
-                            <span class="game-status-badge"><i class="fa-solid fa-circle"></i> HOẠT ĐỘNG</span>
+                            <h3>LC79</h3>
+                            <div class="game-subtitle">TÀI XỈU • TÀI XỈU MD5</div>
+                            <div id="lc79-status-badge" class="game-status-badge badge-online">
+                                <i class="fa-solid fa-circle-check"></i> Đang hoạt động
+                            </div>
                         </div>
                     </div>
                     <div class="game-card-footer">
-                        <span style="color:var(--gray);font-size:12.5px;">Phân tích cầu AI</span>
-                        <button type="button" class="btn btn-primary" data-open-game="lc79">Vào dự đoán</button>
+                        <span style="font-size:12.5px; color:var(--gray);"><i class="fa-solid fa-bolt" style="color:var(--primary);"></i> Kết nối API Realtime</span>
+                        <button class="btn btn-primary" onclick="openPrediction('lc79')">
+                            <i class="fa-solid fa-eye"></i> Xem Dự Đoán
+                        </button>
                     </div>
                 </div>
             </div>
 
-            <section>
-                <h2 class="section-title"><i class="fa-solid fa-trophy"></i> <span>TOP NẠP THÀNH VIÊN</span></h2>
-                <div class="top-list" id="top-list"></div>
-            </section>
-        </div>
-    </div>
-
-    <div class="modal" id="predict-modal">
-        <div class="modal-content">
-            <div class="modal-header">
-                <h3 id="pred-title">DỰ ĐOÁN AI</h3>
-                <button type="button" class="close-x" data-close-modal="predict-modal"><i class="fa-solid fa-xmark"></i></button>
-            </div>
-            <div class="pred-tabs">
-                <button type="button" class="pred-tab active" id="tab-tx">TÀI XỈU</button>
-                <button type="button" class="pred-tab" id="tab-md5">MD5</button>
-            </div>
-            <div class="pred-screen">
-                <div style="color:var(--gray);font-size:12.5px;" id="pred-meta">Phiên hiện tại: --</div>
-                <div class="pred-result-big res-wait" id="pred-result">ĐANG TẢI...</div>
-                <div style="color:#bae6fd;font-size:13px;margin-bottom:14px;" id="pred-detail">Nhấn làm mới để cập nhật tín hiệu</div>
-                <button type="button" class="btn btn-primary" style="width:100%;" id="pred-refresh-btn"><i class="fa-solid fa-rotate"></i> Cập nhật dự đoán</button>
+            <!-- TOP NẠP -->
+            <div class="top-nap-section" style="margin-bottom: 50px;">
+                <h2 class="section-title"><i class="fa-solid fa-trophy" style="color: #ffd700; -webkit-text-fill-color: #ffd700;"></i> <span>TOP NẠP THÁNG NÀY</span></h2>
+                <div class="top-list" id="top-nap-list"></div>
             </div>
         </div>
     </div>
 
-    <div class="modal" id="vip-modal">
-        <div class="modal-content" style="max-width:620px;">
+    <!-- MODAL MUA KEY VIP -->
+    <div id="buy-vip-modal" class="modal">
+        <div class="modal-content" style="max-width: 640px;">
             <div class="modal-header">
-                <h3><i class="fa-solid fa-crown"></i> CHỌN GÓI VIP</h3>
-                <button type="button" class="close-x" data-close-modal="vip-modal"><i class="fa-solid fa-xmark"></i></button>
+                <h3><i class="fa-solid fa-crown" style="color:#fbbf24;"></i> MUA KEY VIP KÍCH HOẠT DỰ ĐOÁN</h3>
+                <button class="close-x" onclick="closeModal('buy-vip-modal')">✕</button>
             </div>
+            <p style="font-size:13px; color:var(--gray); margin-bottom:16px;">Chọn gói Key VIP phù hợp. Sau khi mua hệ thống sẽ trả mã Key ngay để bạn kích hoạt tại mục <b>Nhập Key</b>.</p>
+
             <div class="vip-pkg-grid">
                 <div class="vip-pkg-card">
                     <div>
-                        <div class="vip-pkg-name">VIP 1 Ngày</div>
-                        <div class="vip-pkg-price">20.000đ</div>
-                        <div class="vip-pkg-desc">Mở khóa dự đoán TX & MD5 trong 24 giờ.</div>
+                        <div class="vip-pkg-name">Gói 1: Thử Nghiệm</div>
+                        <div class="vip-pkg-price">10,000đ</div>
+                        <div class="vip-pkg-desc">Mở Khoá Dự Đoán VIP, Hạn Dùng 1 Ngày</div>
                     </div>
-                    <button type="button" class="btn btn-primary" data-buy-vip="1d|20000|VIP 1 Ngày">Mua gói</button>
+                    <button class="btn btn-primary" style="width:100%;" onclick="buyVipPackage('Thử Nghiệm', 10000, 24)">
+                        <i class="fa-solid fa-cart-shopping"></i> Mua Gói Này
+                    </button>
                 </div>
+
                 <div class="vip-pkg-card">
                     <div>
-                        <div class="vip-pkg-name">VIP 7 Ngày</div>
-                        <div class="vip-pkg-price">100.000đ</div>
-                        <div class="vip-pkg-desc">Dùng đủ BETVIP & LC79 trong 7 ngày.</div>
+                        <div class="vip-pkg-name">Gói 2: Gói 1 Ngày</div>
+                        <div class="vip-pkg-price">25,000đ</div>
+                        <div class="vip-pkg-desc">Mở Khoá Dự Đoán VIP, Hạn Dùng 1 Ngày</div>
                     </div>
-                    <button type="button" class="btn btn-warning" data-buy-vip="7d|100000|VIP 7 Ngày">Mua gói</button>
+                    <button class="btn btn-primary" style="width:100%;" onclick="buyVipPackage('Gói 1 Ngày', 25000, 24)">
+                        <i class="fa-solid fa-cart-shopping"></i> Mua Gói Này
+                    </button>
                 </div>
+
                 <div class="vip-pkg-card">
                     <div>
-                        <div class="vip-pkg-name">VIP 30 Ngày</div>
-                        <div class="vip-pkg-price">300.000đ</div>
-                        <div class="vip-pkg-desc">Quyền truy cập AI VIP suốt 30 ngày.</div>
+                        <div class="vip-pkg-name">Gói 3: Tiết Kiệm (3 Ngày)</div>
+                        <div class="vip-pkg-price">50,000đ</div>
+                        <div class="vip-pkg-desc">Mở Khoá Dự Đoán VIP, Hạn Dùng 3 Ngày</div>
                     </div>
-                    <button type="button" class="btn btn-primary" data-buy-vip="30d|300000|VIP 30 Ngày">Mua gói</button>
+                    <button class="btn btn-primary" style="width:100%;" onclick="buyVipPackage('Tiết Kiệm 3 Ngày', 50000, 72)">
+                        <i class="fa-solid fa-cart-shopping"></i> Mua Gói Này
+                    </button>
                 </div>
-                <div class="vip-pkg-card">
+
+                <div class="vip-pkg-card recommended">
+                    <span class="rec-tag">⭐ KHUYÊN DÙNG</span>
                     <div>
-                        <div class="vip-pkg-name">VIP Vĩnh Viễn</div>
-                        <div class="vip-pkg-price">800.000đ</div>
-                        <div class="vip-pkg-desc">Mở khóa trọn đời không giới hạn.</div>
+                        <div class="vip-pkg-name">Gói 4: Gói 1 Tuần</div>
+                        <div class="vip-pkg-price" style="color:#fbbf24;">90,000đ</div>
+                        <div class="vip-pkg-desc">Mở Khoá Dự Đoán VIP, Hạn Dùng 1 Tuần · Khuyên Dùng</div>
                     </div>
-                    <button type="button" class="btn btn-success" data-buy-vip="forever|800000|VIP Vĩnh Viễn">Mua gói</button>
+                    <button class="btn btn-warning" style="width:100%;" onclick="buyVipPackage('Gói 1 Tuần', 90000, 168)">
+                        <i class="fa-solid fa-crown"></i> Mua Gói Khuyên Dùng
+                    </button>
+                </div>
+            </div>
+
+            <div id="purchased-key-box" class="hidden" style="margin-top:18px; background:#0b1121; border:1.5px solid var(--success); border-radius:14px; padding:16px; text-align:left;">
+                <div style="color:var(--success); font-weight:800; font-size:14px; margin-bottom:6px;">
+                    <i class="fa-solid fa-circle-check"></i> MUA KEY VIP THÀNH CÔNG!
+                </div>
+                <p style="font-size:12px; color:var(--gray); margin-bottom:8px;">Sao chép mã Key bên dưới và dán vào mục <b>Nhập Key</b> để kích hoạt:</p>
+                <div style="display:flex; gap:8px; align-items:center;">
+                    <input type="text" id="purchased-key-value" readonly style="flex:1; background:#18223a; border:1px solid var(--primary); color:var(--primary); padding:10px; border-radius:9px; font-weight:900; font-size:14px;">
+                    <button class="btn btn-primary" onclick="copyText(document.getElementById('purchased-key-value').value)">Copy</button>
+                    <button class="btn btn-success" onclick="closeModal('buy-vip-modal'); openEnterKeyModal(document.getElementById('purchased-key-value').value);">Kích Hoạt Luôn</button>
                 </div>
             </div>
         </div>
     </div>
 
-    <div class="modal" id="deposit-modal">
-        <div class="modal-content">
+    <!-- MODAL NHẬP KEY KÍCH HOẠT -->
+    <div id="enter-key-modal" class="modal">
+        <div class="modal-content" style="max-width: 430px;">
             <div class="modal-header">
-                <h3><i class="fa-solid fa-wallet"></i> NẠP TIỀN ZEUSS SHOP</h3>
-                <button type="button" class="close-x" data-close-modal="deposit-modal"><i class="fa-solid fa-xmark"></i></button>
+                <h3><i class="fa-solid fa-key" style="color:#34d399;"></i> NHẬP KEY KÍCH HOẠT VIP</h3>
+                <button class="close-x" onclick="closeModal('enter-key-modal')">✕</button>
             </div>
+            <p style="font-size:13px; color:var(--gray); margin-bottom:15px;">Dán mã Key VIP bạn vừa mua hoặc được Admin cấp để mở khóa tính năng <b>Xem Dự Đoán</b>.</p>
             <div class="form-group">
-                <label>Số tiền muốn nạp (VNĐ)</label>
-                <input type="number" id="dep-amount" value="50000" min="10000" step="10000">
+                <label>Mã Key VIP của bạn:</label>
+                <input type="text" id="vip-key-input" placeholder="VD: ZEUSS-VIP-XXXXXXXX" style="text-align:center; font-weight:800; letter-spacing:1px; text-transform:uppercase;">
             </div>
-            <div class="qr-box" id="qr-container"></div>
-            <div class="bank-info">
-                <div>Tài khoản nhận: <b id="dep-user-label">--</b></div>
-                <div>Nội dung chuyển khoản: <b id="dep-memo">ZEUSS NAP</b></div>
-                <div style="color:var(--gray);font-size:12px;margin-top:6px;">Sau khi chuyển khoản, liên hệ Admin để duyệt cộng số dư.</div>
-            </div>
+            <button class="btn btn-success" style="width:100%;" onclick="activateVipKey()">
+                <i class="fa-solid fa-bolt"></i> KÍCH HOẠT KEY NGAY
+            </button>
         </div>
     </div>
 
-    <div class="modal" id="profile-modal">
-        <div class="modal-content">
+    <!-- MODAL XEM DỰ ĐOÁN API (BET VIP / LC79) -->
+    <div id="prediction-modal" class="modal">
+        <div class="modal-content" style="max-width: 520px;">
             <div class="modal-header">
-                <h3><i class="fa-solid fa-user"></i> THÔNG TIN CÁ NHÂN</h3>
-                <button type="button" class="close-x" data-close-modal="profile-modal"><i class="fa-solid fa-xmark"></i></button>
+                <h3 id="pred-modal-title"><i class="fa-solid fa-robot"></i> DỰ ĐOÁN AI VIP</h3>
+                <button class="close-x" onclick="closePredictionModal()">✕</button>
             </div>
-            <div class="info-grid">
-                <div class="info-card"><div class="lbl">Tài khoản</div><div class="val" id="pf-user">--</div></div>
-                <div class="info-card"><div class="lbl">Số dư</div><div class="val" id="pf-balance">0đ</div></div>
-                <div class="info-card"><div class="lbl">Gói VIP</div><div class="val" id="pf-vip">Thường</div></div>
-                <div class="info-card"><div class="lbl">Vai trò</div><div class="val" id="pf-role">Member</div></div>
-            </div>
-            <button type="button" class="btn btn-primary" style="width:100%;" id="pf-go-vip">Nâng cấp VIP</button>
-        </div>
-    </div>
 
-    <div class="modal" id="admin-modal">
-        <div class="modal-content" style="max-width:720px;">
-            <div class="modal-header">
-                <h3><i class="fa-solid fa-shield-halved"></i> QUẢN TRỊ ZEUSS SHOP</h3>
-                <button type="button" class="close-x" data-close-modal="admin-modal"><i class="fa-solid fa-xmark"></i></button>
+            <div class="pred-tabs">
+                <button class="pred-tab active" id="tab-btn-tx" onclick="switchGameTable('tx')">
+                    <i class="fa-solid fa-dice"></i> BÀN TÀI XỈU
+                </button>
+                <button class="pred-tab" id="tab-btn-md5" onclick="switchGameTable('md5')">
+                    <i class="fa-solid fa-shield-halved"></i> BÀN TÀI XỈU MD5
+                </button>
             </div>
-            <div class="admin-tabs">
-                <button type="button" class="admin-tab-btn active" id="atab-users">Người dùng</button>
-                <button type="button" class="admin-tab-btn" id="atab-notice">Thông báo</button>
-            </div>
-            <div id="admin-panel-users"></div>
-            <div id="admin-panel-notice" class="hidden">
-                <div class="form-group">
-                    <label>Nội dung thông báo trang chủ</label>
-                    <textarea id="adm-notice-input" rows="4"></textarea>
+
+            <div class="pred-screen">
+                <div style="display:flex; justify-content:space-between; align-items:center; font-size:12.5px; color:var(--gray); margin-bottom:10px; padding-bottom:10px; border-bottom:1px solid rgba(255,255,255,0.07);">
+                    <span>Phiên: <b id="api-session-id" style="color:#fff;">#</b></span>
+                    <span>Trạng thái: <b id="api-conn-status" style="color:var(--success);">● Đã đồng bộ API</b></span>
                 </div>
-                <button type="button" class="btn btn-primary" id="save-notice-btn">Lưu thông báo</button>
+
+                <div style="font-size:12.5px; color:var(--primary); font-weight:800; letter-spacing:1.2px;">CHỐT CỬA DỰ ĐOÁN</div>
+                <div id="api-pred-box" class="pred-result-big res-wait">ĐANG QUÉT API...</div>
+
+                <div class="info-card" style="margin-top:12px; background:linear-gradient(135deg, #16223d, #111a2e); border:1px solid rgba(0,242,254,0.2);">
+                    <div class="lbl" style="font-size:12px;"><i class="fa-solid fa-gauge-high" style="color:var(--primary);"></i> Độ tin cậy</div>
+                    <div class="val" id="api-confidence" style="color:var(--primary); font-size:18px;">--%</div>
+                </div>
+
+                <div style="margin-top:14px;">
+                    <button class="btn btn-primary" style="width:100%;" onclick="refreshPredictionManual()">
+                        <i class="fa-solid fa-rotate"></i> Làm mới dự đoán
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- MODAL HỒ SƠ CÁ NHÂN -->
+    <div id="profile-modal" class="modal">
+        <div class="modal-content" style="max-width: 540px;">
+            <div class="modal-header">
+                <h3><i class="fa-solid fa-id-card"></i> HỒ SƠ CÁ NHÂN</h3>
+                <button class="close-x" onclick="closeModal('profile-modal')">✕</button>
+            </div>
+
+            <img src="https://cdn.phototourl.com/anon/2026-12-02-9003d036-24fb-4f2e-9a11-0709f2bb4778.jpg" class="profile-avatar">
+            <h4 id="pf-user" style="font-size:18px; margin-bottom:4px;">User</h4>
+            <div class="role-tag" id="pf-role" style="margin-bottom:16px;">Thành viên</div>
+
+            <div class="info-grid">
+                <div class="info-card">
+                    <div class="lbl"><i class="fa-solid fa-wallet" style="color:var(--success);"></i> Số dư ví</div>
+                    <div class="val" id="pf-balance" style="color:var(--success); font-size:15px;">0đ</div>
+                </div>
+                <div class="info-card">
+                    <div class="lbl"><i class="fa-solid fa-crown" style="color:#fbbf24;"></i> Gói Vip</div>
+                    <div class="val" id="pf-vip-status" style="color:#fbbf24;">Chưa Kích Hoạt</div>
+                </div>
+                <div class="info-card">
+                    <div class="lbl"><i class="fa-solid fa-mobile-screen" style="color:var(--primary);"></i> Thiết bị hiện tại</div>
+                    <div class="val" id="pf-device">Đang nhận diện...</div>
+                </div>
+                <div class="info-card">
+                    <div class="lbl"><i class="fa-solid fa-globe" style="color:#38bdf8;"></i> Địa chỉ IP</div>
+                    <div class="val" id="pf-ip">Đang tải...</div>
+                </div>
+                <div class="info-card" style="grid-column: 1 / -1;">
+                    <div class="lbl"><i class="fa-solid fa-fingerprint" style="color:#a78bfa;"></i> Mã thiết bị</div>
+                    <div class="val" id="pf-device-id">ZEUSS-XXXX</div>
+                </div>
+            </div>
+
+            <div style="background:#18223a; padding:18px; border-radius:14px; border:1px solid rgba(255,255,255,0.07); text-align:left;">
+                <h4 style="color:var(--primary); font-size:15px; margin-bottom:12px;"><i class="fa-solid fa-key"></i> ĐỔI MẬT KHẨU</h4>
+                <div class="form-group">
+                    <label>Mật khẩu cũ:</label>
+                    <input type="password" id="old-pass" placeholder="Nhập mật khẩu cũ">
+                </div>
+                <div class="form-group">
+                    <label>Mật khẩu muốn đổi:</label>
+                    <input type="password" id="new-pass" placeholder="Nhập mật khẩu mới">
+                </div>
+                <div class="form-group" style="margin-bottom:14px;">
+                    <label>Nhập lại mật khẩu muốn đổi:</label>
+                    <input type="password" id="confirm-new-pass" placeholder="Nhập lại mật khẩu mới">
+                </div>
+                <button class="btn btn-primary" style="width:100%;" onclick="confirmChangePass()"><i class="fa-solid fa-floppy-disk"></i> LƯU MẬT KHẨU</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- MODAL NẠP TIỀN -->
+    <div id="deposit-modal" class="modal">
+        <div class="modal-content" style="max-width: 460px;">
+            <div class="modal-header">
+                <h3><i class="fa-solid fa-qrcode"></i> NẠP TIỀN TỰ ĐỘNG</h3>
+                <button class="close-x" onclick="closeModal('deposit-modal')">✕</button>
+            </div>
+            <p style="font-size: 13px; color: var(--gray); margin-bottom: 14px;">Tối thiểu 10,000đ. Mã QR được tạo chuẩn EMVCo từ tài khoản Techcombank của bạn kèm sẵn số tiền & nội dung chuyển khoản.</p>
+            
+            <div class="form-group">
+                <label>Nhập số tiền muốn nạp (VNĐ):</label>
+                <input type="number" id="deposit-amount" placeholder="VD: 50000" min="10000" style="text-align:center; font-size:16px; font-weight:700;">
+            </div>
+            <button class="btn btn-primary" style="width: 100%;" onclick="generateQR()"><i class="fa-solid fa-wand-magic-sparkles"></i> TẠO MÃ QR CHUYỂN KHOẢN</button>
+            
+            <div id="qr-result" style="margin-top: 14px; display: none;">
+                <div class="qr-box">
+                    <div id="qrcode-canvas"></div>
+                </div>
+                <p style="font-size:11px; color:var(--success); margin-top:8px;"><i class="fa-solid fa-circle-check"></i> Quét trực tiếp bằng mọi App Ngân Hàng — tự động điền số tiền & nội dung</p>
+
+                <div class="bank-info">
+                    <p>Ngân hàng: <b>TECHCOMBANK (970407)</b></p>
+                    <p>Số tài khoản: <b>8869147830</b> <button class="copy-chip" onclick="copyText('8869147830')">Copy STK</button></p>
+                    <p>Chủ tài khoản: <b>TRA HUY CUONG</b></p>
+                    <p>Số tiền: <b id="qr-amount-text" style="color:var(--warning);"></b></p>
+                    <p>Nội dung CK: <b id="qr-content-text" style="color:var(--danger);"></b> <button class="copy-chip" id="copy-content-btn">Copy ND</button></p>
+                </div>
+                
+                <button class="btn btn-success" style="width: 100%; margin-top: 14px;" onclick="showBillNotice()"><i class="fa-brands fa-telegram"></i> TÔI ĐÃ CHUYỂN TIỀN (GỬI BILL)</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- MODAL NHẬP GIFTCODE -->
+    <div id="giftcode-modal" class="modal">
+        <div class="modal-content" style="max-width: 420px;">
+            <div class="modal-header">
+                <h3><i class="fa-solid fa-gift"></i> NHẬP GIFTCODE</h3>
+                <button class="close-x" onclick="closeModal('giftcode-modal')">✕</button>
+            </div>
+            <p style="font-size:13px; color:var(--gray); margin-bottom:15px;">Nhập mã Giftcode để nhận tiền thưởng cộng trực tiếp vào ví.</p>
+            <div class="form-group">
+                <input type="text" id="giftcode-input" placeholder="Nhập mã Giftcode (VD: ZEUSS2026)" style="text-align:center; text-transform:uppercase; font-weight:800; letter-spacing:1px;">
+            </div>
+            <button class="btn btn-primary" style="width:100%;" onclick="redeemGiftcode()"><i class="fa-solid fa-check-circle"></i> NHẬN THƯỞNG NGAY</button>
+        </div>
+    </div>
+
+    <!-- MODAL LỊCH SỬ GIAO DỊCH -->
+    <div id="history-modal" class="modal">
+        <div class="modal-content" style="max-width: 620px;">
+            <div class="modal-header">
+                <h3><i class="fa-solid fa-clock-rotate-left"></i> LỊCH SỬ GIAO DỊCH</h3>
+                <button class="close-x" onclick="closeModal('history-modal')">✕</button>
+            </div>
+            <div id="history-list" style="max-height: 430px; overflow-y: auto;"></div>
+        </div>
+    </div>
+
+    <!-- ADMIN PANEL MODAL -->
+    <div id="admin-modal">
+        <div class="admin-box">
+            <div class="modal-header">
+                <h3><i class="fa-solid fa-shield-halved"></i> ADMIN PANEL — ZEUSS SHOP</h3>
+                <button class="close-x" onclick="closeAdmin()">✕</button>
+            </div>
+
+            <div class="admin-tabs">
+                <button class="admin-tab-btn active" onclick="switchAdminTab('tab-shop', this)"><i class="fa-solid fa-wrench"></i> Bảo Trì & Shop</button>
+                <button class="admin-tab-btn" onclick="switchAdminTab('tab-genkey', this)"><i class="fa-solid fa-key"></i> Tạo Key VIP</button>
+                <button class="admin-tab-btn" onclick="switchAdminTab('tab-balance', this)"><i class="fa-solid fa-coins"></i> Cộng / Trừ Tiền</button>
+                <button class="admin-tab-btn" onclick="switchAdminTab('tab-users', this)"><i class="fa-solid fa-users-gear"></i> Khóa / Mở Tài Khoản</button>
+                <button class="admin-tab-btn" onclick="switchAdminTab('tab-gift', this)"><i class="fa-solid fa-ticket"></i> Giftcode</button>
+                <button class="admin-tab-btn" onclick="switchAdminTab('tab-lookup', this)"><i class="fa-solid fa-magnifying-glass"></i> Tra Cứu Lịch Sử User</button>
+            </div>
+
+            <!-- TAB 1 -->
+            <div id="tab-shop" class="admin-tab-content">
+                <div style="display:grid; grid-template-columns: 1fr 1fr; gap:12px; margin-bottom:14px;">
+                    <div class="form-group">
+                        <label><i class="fa-solid fa-server"></i> Trạng thái BET VIP:</label>
+                        <select id="admin-maint-betvip">
+                            <option value="false">🟢 Hoạt động bình thường</option>
+                            <option value="true">🔴 Đang bảo trì BET VIP</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label><i class="fa-solid fa-server"></i> Trạng thái LC79:</label>
+                        <select id="admin-maint-lc79">
+                            <option value="false">🟢 Hoạt động bình thường</option>
+                            <option value="true">🔴 Đang bảo trì LC79</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label>Thông báo trang chủ:</label>
+                    <textarea id="admin-notice" rows="3"></textarea>
+                </div>
+
+                <div class="form-group">
+                    <label>Top Nạp Tháng (Mỗi dòng: Tên - Số tiền):</label>
+                    <textarea id="admin-top-nap" rows="4"></textarea>
+                </div>
+                <button class="btn btn-primary" style="width:100%;" onclick="saveAdmin()"><i class="fa-solid fa-floppy-disk"></i> LƯU CẤU HÌNH & BẢO TRÌ</button>
+            </div>
+
+            <!-- TAB 2 -->
+            <div id="tab-genkey" class="admin-tab-content hidden">
+                <div style="display:grid; grid-template-columns: 1fr 1fr; gap:12px;">
+                    <div class="form-group">
+                        <label>Mã Key tùy chỉnh (để trống để tự random):</label>
+                        <input type="text" id="adm-custom-key" placeholder="VD: ZEUSS-ADMIN-VIP" style="text-transform:uppercase;">
+                    </div>
+                    <div class="form-group">
+                        <label>Tên gói hiển thị:</label>
+                        <input type="text" id="adm-key-pkg-name" value="Key VIP Admin Cấp">
+                    </div>
+                    <div class="form-group">
+                        <label>Thời hạn sử dụng (số):</label>
+                        <input type="number" id="adm-key-duration-val" value="24" min="1">
+                    </div>
+                    <div class="form-group">
+                        <label>Đơn vị thời hạn:</label>
+                        <select id="adm-key-duration-unit">
+                            <option value="hours">Giờ</option>
+                            <option value="days">Ngày</option>
+                        </select>
+                    </div>
+                </div>
+                <button class="btn btn-primary" style="width:100%; margin-bottom:14px;" onclick="adminCreateCustomKey()">
+                    <i class="fa-solid fa-wand-magic-sparkles"></i> TẠO KEY VIP NGAY
+                </button>
+                <h4 style="font-size:13.5px; color:var(--primary); margin-bottom:8px;">Danh sách Key VIP đã tạo:</h4>
+                <div id="admin-vipkey-list" style="max-height:220px; overflow-y:auto;"></div>
+            </div>
+
+            <!-- TAB 3 -->
+            <div id="tab-balance" class="admin-tab-content hidden">
+                <div class="form-group">
+                    <label>Tên tài khoản người dùng:</label>
+                    <input type="text" id="adm-target-user" placeholder="Nhập username...">
+                </div>
+                <div class="form-group">
+                    <label>Tên Admin thực hiện:</label>
+                    <input type="text" id="adm-executor-name" placeholder="Nhập tên Admin">
+                </div>
+                <div class="form-group">
+                    <label>Số tiền (VNĐ):</label>
+                    <input type="number" id="adm-amount" placeholder="VD: 100000" min="1">
+                </div>
+                <div class="form-group">
+                    <label>Lý do cộng / trừ tiền:</label>
+                    <input type="text" id="adm-reason" placeholder="VD: Nạp tiền thành công / Hoàn tiền...">
+                </div>
+                <div style="display:grid; grid-template-columns: 1fr 1fr; gap:12px; margin-top:14px;">
+                    <button class="btn btn-success" onclick="adminAdjustBalance('add')"><i class="fa-solid fa-plus-circle"></i> CỘNG TIỀN</button>
+                    <button class="btn btn-danger" onclick="adminAdjustBalance('sub')"><i class="fa-solid fa-minus-circle"></i> TRỪ TIỀN</button>
+                </div>
+            </div>
+
+            <!-- TAB 4 -->
+            <div id="tab-users" class="admin-tab-content hidden">
+                <div class="form-group">
+                    <label>Tên tài khoản cần Khóa / Mở khóa:</label>
+                    <input type="text" id="adm-lock-user" placeholder="Nhập username...">
+                </div>
+                <div class="form-group">
+                    <label>Lý do khóa (nếu khóa):</label>
+                    <input type="text" id="adm-lock-reason" placeholder="VD: Vi phạm quy định">
+                </div>
+                <div style="display:grid; grid-template-columns: 1fr 1fr; gap:12px; margin-bottom:16px;">
+                    <button class="btn btn-danger" onclick="adminToggleLock(true)"><i class="fa-solid fa-lock"></i> KHÓA TÀI KHOẢN</button>
+                    <button class="btn btn-success" onclick="adminToggleLock(false)"><i class="fa-solid fa-lock-open"></i> MỞ TÀI KHOẢN</button>
+                </div>
+                <div id="admin-user-list" style="max-height:220px; overflow-y:auto;"></div>
+            </div>
+
+            <!-- TAB 5 -->
+            <div id="tab-gift" class="admin-tab-content hidden">
+                <div style="display:grid; grid-template-columns: 1fr 1fr; gap:12px;">
+                    <div class="form-group">
+                        <label>Mã Giftcode mới:</label>
+                        <input type="text" id="adm-new-code" placeholder="VD: ZEUSSVIP99" style="text-transform:uppercase;">
+                    </div>
+                    <div class="form-group">
+                        <label>Giá trị thưởng (VNĐ):</label>
+                        <input type="number" id="adm-code-value" placeholder="VD: 20000">
+                    </div>
+                </div>
+                <button class="btn btn-primary" style="width:100%; margin-bottom:14px;" onclick="adminCreateGiftcode()"><i class="fa-solid fa-plus"></i> TẠO MÃ GIFTCODE</button>
+                <div id="admin-gift-list" style="max-height:200px; overflow-y:auto;"></div>
+            </div>
+
+            <!-- TAB 6 -->
+            <div id="tab-lookup" class="admin-tab-content hidden">
+                <div class="form-group">
+                    <label>Chọn hoặc nhập tên tài khoản người dùng cần tra cứu:</label>
+                    <div style="display:flex; gap:8px;">
+                        <input type="text" id="adm-lookup-user" list="adm-user-datalist" placeholder="Nhập username...">
+                        <datalist id="adm-user-datalist"></datalist>
+                        <button class="btn btn-primary" onclick="adminLookupUserHistory()"><i class="fa-solid fa-search"></i> Tra Cứu</button>
+                    </div>
+                </div>
+                <div id="adm-lookup-result" style="margin-top:12px;"></div>
             </div>
         </div>
     </div>
 
     <script>
-        let isRegister = false;
-        let currentGame = "betvip";
-        let currentMode = "tx";
-        let state = {
-            token: localStorage.getItem("zeuss_token") || "",
-            user: null,
-            notice: "Hệ thống phân tích cầu Tài Xỉu & MD5 thời gian thực",
-            topUsers: []
+        let musicStarted = false;
+        const bgAudio = document.getElementById('bg-music');
+        bgAudio.volume = 0.45;
+
+        function startMusicOnFirstInteraction() {
+            if (musicStarted) return;
+            bgAudio.play().then(() => {
+                musicStarted = true;
+                updateMusicUI(true);
+            }).catch(() => {});
+        }
+        function updateMusicUI(isPlaying) {
+            const btn = document.getElementById('music-toggle-btn');
+            const txt = document.getElementById('music-status-txt');
+            if (!btn || !txt) return;
+            btn.classList.toggle('playing', isPlaying);
+            txt.innerText = isPlaying ? "Nhạc: Bật" : "Nhạc: Tắt";
+        }
+        function toggleMusicManual() {
+            if (bgAudio.paused) {
+                bgAudio.play().then(() => { musicStarted = true; updateMusicUI(true); }).catch(() => {});
+            } else {
+                bgAudio.pause();
+                updateMusicUI(false);
+            }
+        }
+        ['click', 'touchstart', 'keydown'].forEach(evt => {
+            document.addEventListener(evt, startMusicOnFirstInteraction, { once: true });
+        });
+
+        let clientIP = "14.161.32.108";
+        fetch("https://api.ipify.org?format=json").then(r => r.json()).then(d => { if (d && d.ip) clientIP = d.ip; }).catch(() => {});
+
+        function getDeviceInfo() {
+            const ua = navigator.userAgent;
+            if (/iPhone/i.test(ua)) return "iPhone (iOS)";
+            if (/iPad/i.test(ua)) return "iPad (iPadOS)";
+            if (/Android/i.test(ua)) return "Điện thoại Android";
+            if (/Windows/i.test(ua)) return "Windows PC";
+            if (/Mac/i.test(ua)) return "MacBook / macOS";
+            return "Trình duyệt Web";
+        }
+        function getOrCreateDeviceId() {
+            let devId = localStorage.getItem('zeuss_device_id');
+            if (!devId) {
+                devId = "ZEUSS-" + Math.random().toString(36).substring(2, 6).toUpperCase() + "-" + Date.now().toString(36).slice(-4).toUpperCase();
+                localStorage.setItem('zeuss_device_id', devId);
+            }
+            return devId;
+        }
+
+        const GAME_NAMES = {
+            betvip: { name: "BET VIP" },
+            lc79: { name: "LC79" }
         };
 
-        function fmtMoney(n) { return Number(n || 0).toLocaleString("vi-VN") + "đ"; }
+        const initDB = {
+            users: {},
+            vipKeys: {},
+            giftcodes: {
+                "ZEUSS2026": { amount: 20000, usedBy: [] }
+            },
+            config: {
+                notice: "Chào mừng đến với ZEUSS SHOP!\\nMua Key VIP để mở khóa hệ thống dự đoán AI BET VIP & LC79 theo thời gian thực.\\nHỗ trợ Telegram: @cskhzeuss9",
+                maint_betvip: false,
+                maint_lc79: false,
+                top_nap: [
+                    { name: "Hoang Minh", amount: 5000000 },
+                    { name: "Quoc Bao", amount: 3000000 },
+                    { name: "Thanh Tung", amount: 1500000 }
+                ]
+            }
+        };
 
-        function openModal(id) {
-            const el = document.getElementById(id);
-            if (!el) return;
-            el.classList.add("is-open");
-            if (id === "deposit-modal") renderQr();
+        let db = JSON.parse(localStorage.getItem('zeuss_shop_db_v3') || 'null');
+        if (!db || !db.users) { db = initDB; }
+        if (!db.vipKeys) db.vipKeys = {};
+        if (!db.giftcodes) db.giftcodes = initDB.giftcodes;
+
+        let currentUser = null;
+        let isLoginMode = true;
+        let activeGameKey = "betvip";
+        let activeTableType = "tx";
+        let predPollTimer = null;
+
+        function saveDB() {
+            localStorage.setItem('zeuss_shop_db_v3', JSON.stringify(db));
+            if (currentUser && db.users[currentUser]) {
+                fetch("/api/sync", {
+                    method: "POST",
+                    headers: { "Content-Type": "application/json" },
+                    body: JSON.stringify({ username: currentUser, user: db.users[currentUser], vipKeys: db.vipKeys, giftcodes: db.giftcodes, config: db.config })
+                }).catch(() => {});
+            }
         }
-        function closeModal(id) {
-            const el = document.getElementById(id);
-            if (el) el.classList.remove("is-open");
+
+        function logUserActivity(username, action, detail = "") {
+            const u = db.users[username];
+            if (!u) return;
+            if (!u.activityLogs) u.activityLogs = [];
+            u.activityLogs.push({
+                time: new Date().toLocaleString('vi-VN'),
+                action: action,
+                detail: detail
+            });
         }
-        function toggleSidebar() {
-            document.getElementById("sidebar").classList.toggle("active");
-            document.getElementById("sidebar-overlay").classList.toggle("active");
+
+        function addTransaction(username, tx) {
+            const u = db.users[username];
+            if (!u) return;
+            if (!u.transactions) u.transactions = [];
+            u.transactions.push({
+                id: "GD" + Date.now().toString().slice(-6),
+                date: new Date().toLocaleString('vi-VN'),
+                ...tx
+            });
         }
-        function closeSidebar() {
-            document.getElementById("sidebar").classList.remove("active");
-            document.getElementById("sidebar-overlay").classList.remove("active");
+
+        function isUserVipActive(userObj) {
+            if (!userObj) return false;
+            if (userObj.role === 'admin') return true;
+            return Boolean(userObj.vipExpiry && userObj.vipExpiry > Date.now());
         }
+
+        function getUserVipLabel(userObj) {
+            if (!userObj) return "Chưa Kích Hoạt";
+            if (userObj.role === 'admin') return "VIP Admin (Vĩnh viễn)";
+            if (userObj.vipExpiry && userObj.vipExpiry > Date.now()) {
+                const expDate = new Date(userObj.vipExpiry).toLocaleString('vi-VN');
+                return \`\${userObj.vipPackage || 'Gói VIP'} (HSD: \${expDate})\`;
+            }
+            return "Chưa Kích Hoạt";
+        }
+
+        window.onload = async () => {
+            const loggedUser = localStorage.getItem('zeuss_current_user');
+            if (loggedUser) {
+                try {
+                    const r = await fetch("/api/state?username=" + encodeURIComponent(loggedUser));
+                    const d = await r.json();
+                    if (d && d.ok && d.user) {
+                        db.users[loggedUser] = d.user;
+                        if (d.config) db.config = d.config;
+                        if (d.vipKeys) db.vipKeys = d.vipKeys;
+                        if (d.giftcodes) db.giftcodes = d.giftcodes;
+                    }
+                } catch (_) {}
+                if (db.users[loggedUser] && !db.users[loggedUser].locked) {
+                    currentUser = loggedUser;
+                    showMainApp();
+                    return;
+                }
+            }
+            document.getElementById('auth-screen').classList.remove('hidden');
+        };
 
         function toggleAuth() {
-            isRegister = !isRegister;
-            document.getElementById("auth-title").textContent = isRegister ? "ĐĂNG KÝ ZEUSS SHOP" : "ĐĂNG NHẬP ZEUSS SHOP";
-            document.getElementById("auth-toggle").textContent = isRegister ? "Đã có tài khoản? Đăng nhập" : "Chưa có tài khoản? Đăng ký ngay";
-            document.getElementById("auth-phone").classList.toggle("hidden", !isRegister);
-            document.getElementById("auth-email").classList.toggle("hidden", !isRegister);
-            document.getElementById("auth-err").textContent = "";
+            isLoginMode = !isLoginMode;
+            document.getElementById('auth-title').innerText = isLoginMode ? 'ĐĂNG NHẬP ZEUSS SHOP' : 'ĐĂNG KÝ TÀI KHOẢN';
+            document.getElementById('auth-toggle').innerText = isLoginMode ? 'Chưa có tài khoản? Đăng ký ngay' : 'Đã có tài khoản? Đăng nhập';
+            document.getElementById('auth-phone').classList.toggle('hidden', isLoginMode);
+            document.getElementById('auth-email').classList.toggle('hidden', isLoginMode);
         }
 
         async function handleAuth() {
-            const username = document.getElementById("auth-user").value.trim();
-            const password = document.getElementById("auth-pass").value;
-            const phone = document.getElementById("auth-phone").value.trim();
-            const email = document.getElementById("auth-email").value.trim();
-            const errEl = document.getElementById("auth-err");
-            errEl.textContent = "Đang xử lý...";
+            startMusicOnFirstInteraction();
+            const u = document.getElementById('auth-user').value.trim();
+            const p = document.getElementById('auth-pass').value.trim();
+            if (!u || !p) return alert("Vui lòng nhập đầy đủ tài khoản và mật khẩu!");
 
-            if (!username || !password) {
-                errEl.textContent = "Vui lòng nhập đầy đủ tài khoản và mật khẩu.";
-                return;
-            }
+            const phone = document.getElementById('auth-phone').value.trim();
+            const email = document.getElementById('auth-email').value.trim();
 
             try {
                 const res = await fetch("/api/auth", {
                     method: "POST",
                     headers: { "Content-Type": "application/json" },
-                    body: JSON.stringify({ action: isRegister ? "register" : "login", username, password, phone, email })
+                    body: JSON.stringify({
+                        action: isLoginMode ? "login" : "register",
+                        username: u,
+                        password: p,
+                        phone,
+                        email,
+                        ip: clientIP,
+                        device: getDeviceInfo(),
+                        deviceId: getOrCreateDeviceId()
+                    })
                 });
                 const data = await res.json();
                 if (!res.ok || !data.ok) {
-                    errEl.textContent = data.error || "Thao tác thất bại.";
-                    return;
+                    return alert(data.error || "Xác thực thất bại!");
                 }
-                errEl.textContent = "";
-                state.token = data.token;
-                localStorage.setItem("zeuss_token", data.token);
-                await loadState();
-            } catch (e) {
-                errEl.textContent = "Lỗi mạng: " + e.message;
+                if (data.config) db.config = data.config;
+                if (data.vipKeys) db.vipKeys = data.vipKeys;
+                if (data.giftcodes) db.giftcodes = data.giftcodes;
+
+                if (isLoginMode) {
+                    db.users[u] = data.user;
+                    currentUser = u;
+                    localStorage.setItem('zeuss_current_user', u);
+                    localStorage.setItem('zeuss_shop_db_v3', JSON.stringify(db));
+                    showMainApp();
+                } else {
+                    alert("Đăng ký tài khoản thành công! Vui lòng đăng nhập.");
+                    document.getElementById('auth-phone').value = "";
+                    document.getElementById('auth-email').value = "";
+                    toggleAuth();
+                }
+            } catch (err) {
+                alert("Lỗi kết nối máy chủ: " + err.message);
             }
         }
 
         function logout() {
-            state.token = "";
-            state.user = null;
-            localStorage.removeItem("zeuss_token");
-            closeSidebar();
-            document.getElementById("app-main").classList.add("hidden");
-            document.getElementById("auth-screen").classList.remove("hidden");
+            currentUser = null;
+            localStorage.removeItem('zeuss_current_user');
+            location.reload();
         }
 
-        async function loadState() {
-            if (!state.token) return;
-            try {
-                const res = await fetch("/api/state", { headers: { Authorization: "Bearer " + state.token } });
-                const data = await res.json();
-                if (!res.ok || !data.ok) {
-                    logout();
-                    return;
-                }
-                state.user = data.user;
-                state.notice = data.notice || state.notice;
-                state.topUsers = data.topUsers || [];
-                renderApp();
-            } catch (e) {
-                document.getElementById("auth-err").textContent = "Không tải được trạng thái: " + e.message;
-            }
+        function goHome(e) {
+            if (e) e.preventDefault();
+            document.querySelectorAll('.modal').forEach(m => m.classList.remove('active'));
+            document.getElementById('admin-modal').classList.remove('active');
+            closePredictionModal();
+            window.scrollTo({ top: 0, behavior: 'smooth' });
         }
 
-        function renderApp() {
-            const u = state.user;
-            if (!u) return;
-            document.getElementById("auth-screen").classList.add("hidden");
-            document.getElementById("app-main").classList.remove("hidden");
+        function showMainApp() {
+            document.getElementById('auth-screen').classList.add('hidden');
+            document.getElementById('main-app').classList.remove('hidden');
 
-            const isVip = Boolean(u.isAdmin) || u.vipUntil === -1 || (Number(u.vipUntil || 0) > Date.now());
-            const vipLabel = u.isAdmin ? "Admin VIP" : (u.vipUntil === -1 ? "VIP Vĩnh Viễn" : (isVip ? "Đang hoạt động VIP" : "Tài khoản Thường"));
+            const user = db.users[currentUser];
+            if (!user || user.locked) { logout(); return; }
 
-            document.getElementById("hdr-balance").textContent = fmtMoney(u.balance);
-            document.getElementById("sb-name").textContent = u.username;
-            document.getElementById("sb-role").textContent = u.isAdmin ? "Admin" : "Thành viên";
-            document.getElementById("sb-vip").textContent = vipLabel;
-            document.getElementById("hero-notice-text").textContent = state.notice;
+            document.getElementById('header-balance').innerText = Number(user.balance || 0).toLocaleString('vi-VN') + 'đ';
+            document.getElementById('sidebar-username').innerText = currentUser;
+            document.getElementById('sidebar-role').innerText = user.role === 'admin' ? 'Quản trị viên (Admin)' : 'Thành viên ZeusS';
+            document.getElementById('sidebar-vip-status').innerText = "Gói VIP: " + (isUserVipActive(user) ? "Đang Kích Hoạt" : "Chưa Kích Hoạt");
 
-            document.getElementById("pf-user").textContent = u.username;
-            document.getElementById("pf-balance").textContent = fmtMoney(u.balance);
-            document.getElementById("pf-vip").textContent = vipLabel;
-            document.getElementById("pf-role").textContent = u.isAdmin ? "Admin" : "Thành viên";
-
-            document.getElementById("admin-menu-link").classList.toggle("hidden", !u.isAdmin);
-            document.getElementById("admin-quick-card").style.display = u.isAdmin ? "flex" : "none";
-
-            const topEl = document.getElementById("top-list");
-            if (!state.topUsers.length) {
-                topEl.innerHTML = '<div class="top-item"><div class="user-info"><div class="avatar">Z</div><div>Chưa có dữ liệu nạp</div></div><div class="amount">0đ</div></div>';
+            if (user.role === 'admin') {
+                document.getElementById('admin-panel-btn').classList.remove('hidden');
             } else {
-                topEl.innerHTML = state.topUsers.map((item, idx) =>
-                    '<div class="top-item"><div class="user-info"><div class="avatar">#' + (idx + 1) + '</div><div>' + item.username + '</div></div><div class="amount">' + fmtMoney(item.deposited) + '</div></div>'
-                ).join("");
+                document.getElementById('admin-panel-btn').classList.add('hidden');
+            }
+
+            renderGameStatuses();
+            renderTopNap();
+            checkNotice();
+        }
+
+        function renderGameStatuses() {
+            const bvBadge = document.getElementById('betvip-status-badge');
+            const lcBadge = document.getElementById('lc79-status-badge');
+
+            if (db.config.maint_betvip) {
+                bvBadge.className = "game-status-badge badge-maint";
+                bvBadge.innerHTML = '<i class="fa-solid fa-triangle-exclamation"></i> Đang bảo trì';
+            } else {
+                bvBadge.className = "game-status-badge badge-online";
+                bvBadge.innerHTML = '<i class="fa-solid fa-circle-check"></i> Đang hoạt động';
+            }
+
+            if (db.config.maint_lc79) {
+                lcBadge.className = "game-status-badge badge-maint";
+                lcBadge.innerHTML = '<i class="fa-solid fa-triangle-exclamation"></i> Đang bảo trì';
+            } else {
+                lcBadge.className = "game-status-badge badge-online";
+                lcBadge.innerHTML = '<i class="fa-solid fa-circle-check"></i> Đang hoạt động';
             }
         }
 
-        function renderQr() {
-            const box = document.getElementById("qr-container");
-            const amt = Number(document.getElementById("dep-amount").value || 50000);
-            const uname = state.user ? state.user.username : "guest";
-            document.getElementById("dep-user-label").textContent = uname;
-            document.getElementById("dep-memo").textContent = "ZEUSS " + uname.toUpperCase() + " " + amt;
-            box.innerHTML = "";
-            if (window.QRCode) {
-                new QRCode(box, { text: "ZEUSS|" + uname + "|" + amt, width: 150, height: 150 });
-            }
+        function toggleSidebar() {
+            document.getElementById('sidebar').classList.toggle('active');
+            document.getElementById('sidebar-overlay').classList.toggle('active');
         }
 
-        async function buyVip(pkg, price, label) {
-            const res = await fetch("/api/vip/buy", {
-                method: "POST",
-                headers: { "Content-Type": "application/json", Authorization: "Bearer " + state.token },
-                body: JSON.stringify({ pkg, price, label })
+        function openModal(id) {
+            const el = document.getElementById(id);
+            if (el) el.classList.add('active');
+        }
+
+        function closeModal(id) {
+            const el = document.getElementById(id);
+            if (el) el.classList.remove('active');
+        }
+
+        function checkNotice() {
+            const lastSeen = parseInt(localStorage.getItem('zeuss_notice_seen') || '0');
+            if (db.config.notice && (Date.now() - lastSeen > 24 * 60 * 60 * 1000)) {
+                document.getElementById('notice-text').innerText = db.config.notice;
+                document.getElementById('notice-modal').classList.remove('hidden');
+            }
+        }
+        function closeNotice() {
+            localStorage.setItem('zeuss_notice_seen', Date.now());
+            document.getElementById('notice-modal').classList.add('hidden');
+        }
+
+        function renderTopNap() {
+            const list = document.getElementById('top-nap-list');
+            list.innerHTML = '';
+            (db.config.top_nap || []).forEach((item, index) => {
+                let badgeStyle = "background:#1e293b; color:#fff;";
+                if (index === 0) badgeStyle = "background:linear-gradient(135deg,#ffd700,#f59e0b); color:#000;";
+                if (index === 1) badgeStyle = "background:linear-gradient(135deg,#e2e8f0,#94a3b8); color:#000;";
+                if (index === 2) badgeStyle = "background:linear-gradient(135deg,#d97706,#92400e); color:#fff;";
+
+                list.innerHTML += \`
+                    <div class="top-item">
+                        <div class="user-info">
+                            <div class="avatar" style="\${badgeStyle}">#\${index + 1}</div>
+                            <span>\${item.name}</span>
+                        </div>
+                        <div class="amount">\${Number(item.amount || 0).toLocaleString('vi-VN')}đ</div>
+                    </div>
+                \`;
             });
-            const data = await res.json();
-            if (!res.ok || !data.ok) {
-                alert(data.error || "Không thể mua VIP");
+        }
+
+        function openBuyVipModal() {
+            document.getElementById('purchased-key-box').classList.add('hidden');
+            openModal('buy-vip-modal');
+        }
+
+        function buyVipPackage(pkgName, price, hours) {
+            const user = db.users[currentUser];
+            if (user.balance < price) {
+                alert(\`Số dư ví không đủ (\${price.toLocaleString('vi-VN')}đ)!\\nVui lòng nạp thêm tiền vào tài khoản.\`);
+                closeModal('buy-vip-modal');
+                openDeposit();
                 return;
             }
-            alert("Kích hoạt thành công " + label + "!");
-            await loadState();
-            closeModal("vip-modal");
+
+            if (!confirm(\`Xác nhận mua "\${pkgName}" với giá \${price.toLocaleString('vi-VN')}đ?\`)) return;
+
+            user.balance -= price;
+            const newKey = "ZEUSS-VIP-" + Math.random().toString(36).substring(2, 6).toUpperCase() + "-" + Math.random().toString(36).substring(2, 6).toUpperCase();
+
+            db.vipKeys[newKey] = {
+                pkgName: pkgName,
+                hours: hours,
+                used: false,
+                usedBy: null,
+                createdBy: currentUser
+            };
+
+            addTransaction(currentUser, {
+                direction: "OUT",
+                title: \`Mua Key VIP: \${pkgName}\`,
+                amount: price,
+                detail: \`Mã Key VIP: \${newKey}\\nThời hạn: \${hours} giờ\\n(Vào mục "Nhập Key" để kích hoạt)\`
+            });
+            logUserActivity(currentUser, \`Mua Key VIP (\${pkgName})\`, \`Giá: \${price.toLocaleString('vi-VN')}đ | Key: \${newKey} | Hạn: \${hours} giờ\`);
+
+            saveDB();
+            showMainApp();
+
+            document.getElementById('purchased-key-value').value = newKey;
+            document.getElementById('purchased-key-box').classList.remove('hidden');
+            alert(\`Mua thành công "\${pkgName}"!\\nMã Key VIP của bạn: \${newKey}\`);
         }
 
-        function openPredict(game) {
-            currentGame = game;
-            currentMode = "tx";
-            document.getElementById("pred-title").textContent = "DỰ ĐOÁN " + game.toUpperCase();
-            document.getElementById("tab-tx").classList.add("active");
-            document.getElementById("tab-md5").classList.remove("active");
-            openModal("predict-modal");
-            runPredict();
+        function openEnterKeyModal(prefillKey = "") {
+            document.getElementById('vip-key-input').value = prefillKey;
+            openModal('enter-key-modal');
         }
 
-        function setPredMode(mode) {
-            currentMode = mode;
-            document.getElementById("tab-tx").classList.toggle("active", mode === "tx");
-            document.getElementById("tab-md5").classList.toggle("active", mode === "md5");
-            runPredict();
+        function activateVipKey() {
+            const keyCode = document.getElementById('vip-key-input').value.trim().toUpperCase();
+            if (!keyCode) return alert("Vui lòng nhập mã Key VIP!");
+
+            const keyObj = db.vipKeys[keyCode];
+            if (!keyObj) return alert("Mã Key không tồn tại hoặc không hợp lệ!");
+            if (keyObj.used) return alert(\`Mã Key này đã được kích hoạt bởi tài khoản "\${keyObj.usedBy}"!\`);
+
+            const user = db.users[currentUser];
+            const now = Date.now();
+            const baseTime = (user.vipExpiry && user.vipExpiry > now) ? user.vipExpiry : now;
+
+            user.vipExpiry = baseTime + (keyObj.hours * 3600 * 1000);
+            user.vipPackage = keyObj.pkgName;
+
+            keyObj.used = true;
+            keyObj.usedBy = currentUser;
+
+            addTransaction(currentUser, {
+                direction: "IN",
+                title: \`Kích hoạt Key VIP (\${keyObj.pkgName})\`,
+                amount: 0,
+                detail: \`Mã Key: \${keyCode}\\nHạn dùng mới: \${new Date(user.vipExpiry).toLocaleString('vi-VN')}\`
+            });
+            logUserActivity(currentUser, \`Kích hoạt Key VIP\`, \`Key: \${keyCode} | Gói: \${keyObj.pkgName} | HSD: \${new Date(user.vipExpiry).toLocaleString('vi-VN')}\`);
+
+            saveDB();
+            closeModal('enter-key-modal');
+            showMainApp();
+            alert(\`Kích hoạt thành công "\${keyObj.pkgName}"!\\nHạn sử dụng đến: \${new Date(user.vipExpiry).toLocaleString('vi-VN')}\`);
         }
 
-        async function runPredict() {
-            const resEl = document.getElementById("pred-result");
-            const metaEl = document.getElementById("pred-meta");
-            const detEl = document.getElementById("pred-detail");
-            resEl.className = "pred-result-big res-wait";
-            resEl.textContent = "ĐANG TẢI...";
+        function openPrediction(gameKey) {
+            const user = db.users[currentUser];
+
+            if (gameKey === 'betvip' && db.config.maint_betvip) {
+                return alert("⚠️ Hệ thống BET VIP đang bảo trì để nâng cấp thuật toán! Vui lòng quay lại sau.");
+            }
+            if (gameKey === 'lc79' && db.config.maint_lc79) {
+                return alert("⚠️ Hệ thống LC79 đang bảo trì để nâng cấp thuật toán! Vui lòng quay lại sau.");
+            }
+
+            if (!isUserVipActive(user)) {
+                if (confirm("🔒 Bạn chưa kích hoạt Gói VIP!\\nBạn cần mua Key VIP và nhập Key để mở khóa Xem Dự Đoán.\\n\\nBấm OK để đi tới trang Mua Key VIP ngay.")) {
+                    openBuyVipModal();
+                }
+                return;
+            }
+
+            activeGameKey = gameKey;
+            activeTableType = "tx";
+            logUserActivity(currentUser, \`Mở bảng dự đoán \${GAME_NAMES[gameKey].name}\`, "Bàn: Tài Xỉu");
+            saveDB();
+            document.getElementById('pred-modal-title').innerHTML = \`<i class="fa-solid fa-robot"></i> DỰ ĐOÁN \${GAME_NAMES[gameKey].name}\`;
+            document.getElementById('tab-btn-tx').classList.add('active');
+            document.getElementById('tab-btn-md5').classList.remove('active');
+            openModal('prediction-modal');
+
+            fetchPredictionData();
+            if (predPollTimer) clearInterval(predPollTimer);
+            predPollTimer = setInterval(fetchPredictionData, 4000);
+        }
+
+        function closePredictionModal() {
+            closeModal('prediction-modal');
+            if (predPollTimer) {
+                clearInterval(predPollTimer);
+                predPollTimer = null;
+            }
+        }
+
+        function switchGameTable(tbl) {
+            activeTableType = tbl;
+            logUserActivity(currentUser, \`Chuyển bàn dự đoán \${GAME_NAMES[activeGameKey].name}\`, tbl === "md5" ? "Bàn: Tài Xỉu MD5" : "Bàn: Tài Xỉu");
+            saveDB();
+            document.getElementById('tab-btn-tx').classList.toggle('active', tbl === 'tx');
+            document.getElementById('tab-btn-md5').classList.toggle('active', tbl === 'md5');
+            fetchPredictionData();
+        }
+
+        function refreshPredictionManual() {
+            const statusEl = document.getElementById('api-conn-status');
+            if (statusEl) {
+                statusEl.style.color = "var(--primary)";
+                statusEl.innerText = "● Đang làm mới dự đoán...";
+            }
+            fetchPredictionData();
+        }
+
+        async function fetchPredictionData() {
+            const boxEl = document.getElementById('api-pred-box');
+            const statusEl = document.getElementById('api-conn-status');
 
             try {
-                const resp = await fetch("/api/predict?game=" + currentGame + "&mode=" + currentMode, {
-                    headers: { Authorization: "Bearer " + state.token }
-                });
-                const data = await resp.json();
-                if (!resp.ok || !data.ok) {
-                    resEl.textContent = "CHƯA MỞ VIP";
-                    detEl.textContent = data.error || "Vui lòng nâng cấp VIP để xem dự đoán.";
-                    return;
+                const res = await fetch(\`/api/predict?game=\${encodeURIComponent(activeGameKey)}&mode=\${encodeURIComponent(activeTableType)}&_t=\${Date.now()}\`);
+                const wrapper = await res.json();
+                if (!res.ok || !wrapper.ok) {
+                    throw new Error(wrapper.error || "Lỗi API");
                 }
-                const raw = data.data || {};
-                const pickText = String(raw.prediction || raw.du_doan || raw.ket_qua || raw.result || "TÀI").toUpperCase();
-                const isXiu = pickText.includes("XỈU") || pickText.includes("XIU");
-                resEl.className = "pred-result-big " + (isXiu ? "res-xiu" : "res-tai");
-                resEl.textContent = isXiu ? "XỈU" : "TÀI";
-                metaEl.textContent = currentGame.toUpperCase() + " • " + currentMode.toUpperCase();
-                detEl.textContent = raw.reason || raw.phan_tich || raw.note || JSON.stringify(raw);
-            } catch (e) {
-                resEl.className = "pred-result-big res-wait";
-                resEl.textContent = "LỖI KẾT NỐI";
-                detEl.textContent = e.message;
+                const data = wrapper.data || {};
+
+                statusEl.style.color = "var(--success)";
+                statusEl.innerText = "● Đã đồng bộ API";
+
+                const sessionVal = data.phien_tiep_theo ?? data.phien ?? data.session ?? data.id ?? data.phien_sau ?? "";
+                const rawPred = String(data.du_doan || data.prediction || data.predict || data.ket_qua_du_doan || data.chot || data.result || "").trim();
+                const upperPred = rawPred.toUpperCase();
+
+                let confVal = data.ty_le || data.confidence || data.do_tin_cay || data.percent || null;
+                if (!confVal && typeof data.win === "number" && typeof data.lose === "number" && (data.win + data.lose) > 0) {
+                    confVal = ((data.win / (data.win + data.lose)) * 100).toFixed(1) + "%";
+                }
+                if (!confVal) confVal = "85%";
+
+                document.getElementById('api-session-id').innerText = sessionVal !== "" ? "#" + sessionVal : "#";
+                document.getElementById('api-confidence').innerText = String(confVal).includes('%') ? confVal : confVal + "%";
+
+                if (upperPred.includes("TAI") || upperPred.includes("TÀI")) {
+                    boxEl.className = "pred-result-big res-tai";
+                    boxEl.innerText = "TÀI";
+                } else if (upperPred.includes("XIU") || upperPred.includes("XỈU")) {
+                    boxEl.className = "pred-result-big res-xiu";
+                    boxEl.innerText = "XỈU";
+                } else {
+                    boxEl.className = "pred-result-big res-wait";
+                    boxEl.innerText = rawPred || "ĐANG PHÂN TÍCH";
+                }
+            } catch (err) {
+                statusEl.style.color = "var(--warning)";
+                statusEl.innerText = "● " + (err.message || "Đang thử lại kết nối...");
             }
+        }
+
+        function openProfile() {
+            const user = db.users[currentUser];
+            document.getElementById('pf-user').innerText = currentUser;
+            document.getElementById('pf-role').innerText = user.role === 'admin' ? 'Quản trị viên (Admin)' : 'Thành viên ZeusS';
+            document.getElementById('pf-balance').innerText = Number(user.balance || 0).toLocaleString('vi-VN') + 'đ';
+
+            const vipEl = document.getElementById('pf-vip-status');
+            vipEl.innerText = getUserVipLabel(user);
+            vipEl.style.color = isUserVipActive(user) ? "var(--success)" : "var(--warning)";
+
+            document.getElementById('pf-device').innerText = getDeviceInfo();
+            document.getElementById('pf-ip').innerText = clientIP;
+            document.getElementById('pf-device-id').innerText = getOrCreateDeviceId();
+
+            document.getElementById('old-pass').value = '';
+            document.getElementById('new-pass').value = '';
+            document.getElementById('confirm-new-pass').value = '';
+            openModal('profile-modal');
+        }
+
+        function confirmChangePass() {
+            const oldP = document.getElementById('old-pass').value;
+            const newP = document.getElementById('new-pass').value;
+            const confirmP = document.getElementById('confirm-new-pass').value;
+            const user = db.users[currentUser];
+
+            if (!oldP || !newP || !confirmP) return alert("Vui lòng nhập đầy đủ các trường mật khẩu!");
+            if (user.password !== oldP) return alert("Mật khẩu cũ không đúng!");
+            if (newP.length < 1) return alert("Mật khẩu mới không được để trống!");
+            if (newP !== confirmP) return alert("Nhập lại mật khẩu muốn đổi không khớp!");
+
+            user.password = newP;
+            logUserActivity(currentUser, "Đổi mật khẩu tài khoản", \`IP: \${clientIP} | Thiết bị: \${getDeviceInfo()}\`);
+            saveDB();
+            alert("Đã lưu mật khẩu mới thành công!");
+            document.getElementById('old-pass').value = '';
+            document.getElementById('new-pass').value = '';
+            document.getElementById('confirm-new-pass').value = '';
+        }
+
+        function calcCRC16(str) {
+            let crc = 0xFFFF;
+            for (let i = 0; i < str.length; i++) {
+                crc ^= str.charCodeAt(i) << 8;
+                for (let j = 0; j < 8; j++) {
+                    if ((crc & 0x8000) !== 0) crc = (crc << 1) ^ 0x1021;
+                    else crc <<= 1;
+                }
+            }
+            return (crc & 0xFFFF).toString(16).toUpperCase().padStart(4, '0');
+        }
+
+        function tlv(tag, value) {
+            const len = value.length.toString().padStart(2, '0');
+            return tag + len + value;
+        }
+
+        function buildVietQRPayload(amount, addInfo) {
+            const bankBin = "970407";
+            const accountNo = "8869147830";
+            const beneficiary = tlv("00", bankBin) + tlv("01", accountNo);
+            const merchantAccountInfo = tlv("00", "A000000727") + tlv("01", beneficiary) + tlv("02", "QRIBFTTA");
+            const additionalData = tlv("08", addInfo);
+            const payloadNoCrc =
+                tlv("00", "01") +
+                tlv("01", "12") +
+                tlv("38", merchantAccountInfo) +
+                tlv("53", "704") +
+                tlv("54", String(amount)) +
+                tlv("58", "VN") +
+                tlv("62", additionalData) +
+                "6304";
+            return payloadNoCrc + calcCRC16(payloadNoCrc);
+        }
+
+        function openDeposit() {
+            openModal('deposit-modal');
+            document.getElementById('qr-result').style.display = 'none';
+        }
+
+        function generateQR() {
+            const amount = parseInt(document.getElementById('deposit-amount').value);
+            if (!amount || amount < 10000) {
+                return alert("Số tiền nạp tối thiểu là 10,000đ!");
+            }
+
+            const content = \`NAP \${currentUser}\`;
+            const emvPayload = buildVietQRPayload(amount, content);
+
+            const qrContainer = document.getElementById('qrcode-canvas');
+            qrContainer.innerHTML = "";
+            new QRCode(qrContainer, {
+                text: emvPayload,
+                width: 220,
+                height: 220,
+                colorDark: "#000000",
+                colorLight: "#ffffff",
+                correctLevel: QRCode.CorrectLevel.M
+            });
+
+            document.getElementById('qr-content-text').innerText = content;
+            document.getElementById('qr-amount-text').innerText = amount.toLocaleString('vi-VN') + 'đ';
+            document.getElementById('copy-content-btn').onclick = () => copyText(content);
+            logUserActivity(currentUser, "Tạo mã QR nạp tiền", \`Số tiền: \${amount.toLocaleString('vi-VN')}đ | Nội dung: \${content}\`);
+            saveDB();
+            document.getElementById('qr-result').style.display = 'block';
+        }
+
+        function copyText(txt) {
+            navigator.clipboard.writeText(txt).then(() => {
+                alert("Đã sao chép: " + txt);
+            }).catch(() => {
+                prompt("Sao chép nội dung bên dưới:", txt);
+            });
+        }
+
+        function showBillNotice() {
+            alert("Vui lòng gửi ảnh chụp bill chuyển khoản cho Admin @cskhzeuss9 qua Telegram để được cộng tiền ngay!");
+            window.open("https://t.me/cskhzeuss9", "_blank");
+        }
+
+        function openGiftcode() {
+            document.getElementById('giftcode-input').value = '';
+            openModal('giftcode-modal');
+        }
+
+        function redeemGiftcode() {
+            const code = document.getElementById('giftcode-input').value.trim().toUpperCase();
+            if (!code) return alert("Vui lòng nhập mã Giftcode!");
+
+            const gift = db.giftcodes[code];
+            if (!gift) return alert("Mã Giftcode không tồn tại hoặc đã hết hạn!");
+            if ((gift.usedBy || []).includes(currentUser)) return alert("Bạn đã sử dụng mã Giftcode này rồi!");
+
+            gift.usedBy.push(currentUser);
+            db.users[currentUser].balance += gift.amount;
+
+            addTransaction(currentUser, {
+                direction: "IN",
+                title: \`Nhận thưởng Giftcode (\${code})\`,
+                amount: gift.amount,
+                detail: \`Áp dụng thành công mã Giftcode \${code}\`
+            });
+            logUserActivity(currentUser, \`Nhập Giftcode (\${code})\`, \`Nhận thưởng: +\${gift.amount.toLocaleString('vi-VN')}đ\`);
+
+            saveDB();
+            closeModal('giftcode-modal');
+            showMainApp();
+            alert(\`Chúc mừng! Bạn nhận được +\${gift.amount.toLocaleString('vi-VN')}đ từ Giftcode \${code}!\`);
+        }
+
+        function openHistory() {
+            const list = document.getElementById('history-list');
+            const txs = db.users[currentUser].transactions || [];
+            list.innerHTML = '';
+
+            if (txs.length === 0) {
+                list.innerHTML = '<p style="text-align:center; color:var(--gray); padding:24px;">Chưa có lịch sử giao dịch nào.</p>';
+            } else {
+                txs.slice().reverse().forEach(tx => {
+                    const isIn = tx.direction === "IN";
+                    const sign = isIn ? "+" : "-";
+                    const badgeClass = isIn ? "tx-in" : "tx-out";
+                    const badgeLabel = isIn ? "CỘNG / KÍCH HOẠT" : "THANH TOÁN";
+
+                    list.innerHTML += \`
+                        <div class="tx-item">
+                            <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:6px;">
+                                <span class="tx-badge \${badgeClass}">\${badgeLabel}</span>
+                                <span style="font-size:11px; color:var(--gray);">\${tx.date} · #\${tx.id}</span>
+                            </div>
+                            <div style="display:flex; justify-content:space-between; align-items:center;">
+                                <b style="font-size:14px;">\${tx.title}</b>
+                                <b style="color:\${isIn ? 'var(--success)' : 'var(--danger)'}; font-size:15px;">\${tx.amount > 0 ? sign + tx.amount.toLocaleString('vi-VN') + 'đ' : '0đ'}</b>
+                            </div>
+                            \${tx.detail ? \`
+                                <details style="margin-top:8px;">
+                                    <summary style="cursor:pointer; color:var(--primary); font-size:12px; font-weight:700;">Xem chi tiết giao dịch</summary>
+                                    <pre style="font-size:12px; color:#6ee7b7; margin-top:6px; background:#070c1a; padding:10px; border-radius:8px; white-space:pre-wrap; word-break:break-all;">\${tx.detail}</pre>
+                                </details>
+                            \` : ''}
+                        </div>
+                    \`;
+                });
+            }
+            openModal('history-modal');
+        }
+
+        function populateUserDatalist() {
+            const dl = document.getElementById('adm-user-datalist');
+            if (!dl) return;
+            dl.innerHTML = "";
+            Object.keys(db.users).forEach(u => {
+                const opt = document.createElement('option');
+                opt.value = u;
+                dl.appendChild(opt);
+            });
+        }
+
+        function adminLookupUserHistory(presetUser = null) {
+            populateUserDatalist();
+            const inputEl = document.getElementById('adm-lookup-user');
+            const uname = (presetUser || inputEl.value).trim();
+            if (presetUser) inputEl.value = presetUser;
+
+            const box = document.getElementById('adm-lookup-result');
+            if (!uname || !db.users[uname]) {
+                box.innerHTML = '<p style="color:var(--danger); font-size:13px;">Không tìm thấy tài khoản người dùng này!</p>';
+                return;
+            }
+
+            const u = db.users[uname];
+            const logs = (u.activityLogs || []).slice().reverse();
+            const txs = (u.transactions || []).slice().reverse();
+
+            let logsHtml = logs.length === 0
+                ? '<p style="color:var(--gray); font-size:12px;">Chưa có nhật ký hoạt động.</p>'
+                : logs.map(l => \`
+                    <div class="tx-item" style="margin-bottom:8px;">
+                        <div style="display:flex; justify-content:space-between; font-size:11px; color:var(--gray);">
+                            <b style="color:var(--primary);">\${l.action}</b>
+                            <span>\${l.time}</span>
+                        </div>
+                        <div style="font-size:12px; color:#e2e8f0; margin-top:4px; word-break:break-all;">\${l.detail || ''}</div>
+                    </div>
+                \`).join('');
+
+            let txsHtml = txs.length === 0
+                ? '<p style="color:var(--gray); font-size:12px;">Chưa có giao dịch nào.</p>'
+                : txs.map(t => \`
+                    <div class="tx-item" style="margin-bottom:8px;">
+                        <div style="display:flex; justify-content:space-between; font-size:11px; color:var(--gray);">
+                            <span>#\${t.id}</span>
+                            <span>\${t.date}</span>
+                        </div>
+                        <div style="display:flex; justify-content:space-between; margin-top:3px;">
+                            <b>\${t.title}</b>
+                            <span style="color:\${t.direction === 'IN' ? 'var(--success)' : 'var(--danger)'}; font-weight:800;">
+                                \${t.amount > 0 ? (t.direction === 'IN' ? '+' : '-') + t.amount.toLocaleString('vi-VN') + 'đ' : '0đ'}
+                            </span>
+                        </div>
+                        \${t.detail ? \`<pre style="font-size:11.5px; color:#93c5fd; margin-top:5px; white-space:pre-wrap;">\${t.detail}</pre>\` : ''}
+                    </div>
+                \`).join('');
+
+            box.innerHTML = \`
+                <div class="info-grid" style="margin-bottom:14px;">
+                    <div class="info-card">
+                        <div class="lbl">Tên tài khoản / Vai trò</div>
+                        <div class="val">\${uname} (\${u.role || 'user'})</div>
+                    </div>
+                    <div class="info-card">
+                        <div class="lbl">Số dư hiện tại</div>
+                        <div class="val" style="color:var(--success);">\${Number(u.balance || 0).toLocaleString('vi-VN')}đ</div>
+                    </div>
+                    <div class="info-card">
+                        <div class="lbl">Số điện thoại</div>
+                        <div class="val">\${u.phone || 'Chưa cập nhật'}</div>
+                    </div>
+                    <div class="info-card">
+                        <div class="lbl">Email</div>
+                        <div class="val">\${u.email || 'Chưa cập nhật'}</div>
+                    </div>
+                    <div class="info-card">
+                        <div class="lbl">Trạng thái tài khoản</div>
+                        <div class="val" style="color:\${u.locked ? 'var(--danger)' : 'var(--success)'};">\${u.locked ? 'Đã khóa (' + (u.lockReason || '') + ')' : 'Hoạt động'}</div>
+                    </div>
+                    <div class="info-card">
+                        <div class="lbl">Gói VIP</div>
+                        <div class="val" style="color:#fbbf24;">\${getUserVipLabel(u)}</div>
+                    </div>
+                </div>
+
+                <h4 style="font-size:13.5px; color:var(--primary); margin-bottom:8px;"><i class="fa-solid fa-list-check"></i> Toàn bộ hoạt động trên web (\${logs.length}):</h4>
+                <div style="max-height:220px; overflow-y:auto; margin-bottom:14px;">\${logsHtml}</div>
+
+                <h4 style="font-size:13.5px; color:var(--gold); margin-bottom:8px;"><i class="fa-solid fa-receipt"></i> Lịch sử giao dịch & Key (\${txs.length}):</h4>
+                <div style="max-height:200px; overflow-y:auto;">\${txsHtml}</div>
+            \`;
         }
 
         async function openAdmin() {
-            openModal("admin-modal");
-            switchAdminTab("users");
-            await refreshAdminUsers();
+            try {
+                const res = await fetch("/api/admin/all");
+                const data = await res.json();
+                if (data && data.ok) {
+                    if (data.users) db.users = data.users;
+                    if (data.vipKeys) db.vipKeys = data.vipKeys;
+                    if (data.giftcodes) db.giftcodes = data.giftcodes;
+                    if (data.config) db.config = data.config;
+                }
+            } catch (_) {}
+
+            document.getElementById('admin-maint-betvip').value = String(Boolean(db.config.maint_betvip));
+            document.getElementById('admin-maint-lc79').value = String(Boolean(db.config.maint_lc79));
+            document.getElementById('admin-notice').value = db.config.notice;
+            document.getElementById('adm-executor-name').value = currentUser;
+
+            let topStr = "";
+            (db.config.top_nap || []).forEach(t => { topStr += \`\${t.name} - \${t.amount}\\n\`; });
+            document.getElementById('admin-top-nap').value = topStr;
+
+            populateUserDatalist();
+            renderAdminVipKeyList();
+            renderAdminUserList();
+            renderAdminGiftList();
+            document.getElementById('admin-modal').classList.add('active');
         }
 
-        function switchAdminTab(tab) {
-            document.getElementById("atab-users").classList.toggle("active", tab === "users");
-            document.getElementById("atab-notice").classList.toggle("active", tab === "notice");
-            document.getElementById("admin-panel-users").classList.toggle("hidden", tab !== "users");
-            document.getElementById("admin-panel-notice").classList.toggle("hidden", tab !== "notice");
-            if (tab === "notice") document.getElementById("adm-notice-input").value = state.notice;
+        function closeAdmin() { document.getElementById('admin-modal').classList.remove('active'); }
+
+        function switchAdminTab(tabId, btnEl) {
+            document.querySelectorAll('.admin-tab-content').forEach(el => el.classList.add('hidden'));
+            document.querySelectorAll('.admin-tab-btn').forEach(b => b.classList.remove('active'));
+            document.getElementById(tabId).classList.remove('hidden');
+            btnEl.classList.add('active');
         }
 
-        async function refreshAdminUsers() {
-            const res = await fetch("/api/admin/users", { headers: { Authorization: "Bearer " + state.token } });
-            const data = await res.json();
-            const wrap = document.getElementById("admin-panel-users");
-            if (!res.ok || !data.ok) {
-                wrap.innerHTML = "<p>Không có quyền truy cập.</p>";
+        function saveAdmin() {
+            db.config.maint_betvip = document.getElementById('admin-maint-betvip').value === "true";
+            db.config.maint_lc79 = document.getElementById('admin-maint-lc79').value === "true";
+            db.config.notice = document.getElementById('admin-notice').value;
+
+            let topLines = document.getElementById('admin-top-nap').value.split('\\n');
+            let newTop = [];
+            topLines.forEach(line => {
+                if (line.trim()) {
+                    let parts = line.split('-');
+                    if (parts.length >= 2) {
+                        newTop.push({ name: parts[0].trim(), amount: parseInt(parts[1].trim()) || 0 });
+                    }
+                }
+            });
+            db.config.top_nap = newTop.sort((a, b) => b.amount - a.amount);
+
+            saveDB();
+            alert("Đã lưu cấu hình bảo trì & giao diện shop!");
+            closeAdmin();
+            showMainApp();
+        }
+
+        function adminCreateCustomKey() {
+            let code = document.getElementById('adm-custom-key').value.trim().toUpperCase();
+            if (!code) {
+                code = "ZEUSS-VIP-" + Math.random().toString(36).substring(2, 6).toUpperCase() + "-" + Math.random().toString(36).substring(2, 6).toUpperCase();
+            }
+            if (db.vipKeys[code]) return alert("Mã Key này đã tồn tại!");
+
+            const pkgName = document.getElementById('adm-key-pkg-name').value.trim() || "Key VIP Tùy Chỉnh";
+            const durVal = parseInt(document.getElementById('adm-key-duration-val').value);
+            const durUnit = document.getElementById('adm-key-duration-unit').value;
+            if (!durVal || durVal <= 0) return alert("Vui lòng nhập thời hạn hợp lệ!");
+
+            const totalHours = durUnit === "days" ? durVal * 24 : durVal;
+            db.vipKeys[code] = {
+                pkgName: \`\${pkgName} (\${durVal} \${durUnit === 'days' ? 'Ngày' : 'Giờ'})\`,
+                hours: totalHours,
+                used: false,
+                usedBy: null,
+                createdBy: currentUser
+            };
+
+            saveDB();
+            renderAdminVipKeyList();
+            document.getElementById('adm-custom-key').value = "";
+            alert(\`Đã tạo Key VIP thành công:\\n\${code}\\nThời hạn: \${durVal} \${durUnit === 'days' ? 'Ngày' : 'Giờ'}\`);
+        }
+
+        function renderAdminVipKeyList() {
+            const box = document.getElementById('admin-vipkey-list');
+            box.innerHTML = "";
+            const keys = Object.keys(db.vipKeys).reverse();
+            if (keys.length === 0) {
+                box.innerHTML = '<p style="color:var(--gray); font-size:12px;">Chưa có Key VIP nào được tạo.</p>';
                 return;
             }
-            wrap.innerHTML = (data.users || []).map((u) =>
-                '<div class="user-row-item"><div><b>' + u.username + '</b> • Số dư: <span style="color:var(--success)">' + fmtMoney(u.balance) + '</span></div>' +
-                '<div style="display:flex;gap:6px;"><button type="button" class="btn btn-success" style="padding:6px 10px;font-size:12px;" data-adm-add="' + u.username + '">+50k</button>' +
-                '<button type="button" class="btn btn-warning" style="padding:6px 10px;font-size:12px;" data-adm-vip="' + u.username + '">+7d VIP</button></div></div>'
-            ).join("");
-
-            wrap.querySelectorAll("[data-adm-add]").forEach((btn) => {
-                btn.addEventListener("click", async () => {
-                    await fetch("/api/admin/balance", {
-                        method: "POST",
-                        headers: { "Content-Type": "application/json", Authorization: "Bearer " + state.token },
-                        body: JSON.stringify({ username: btn.getAttribute("data-adm-add"), amount: 50000 })
-                    });
-                    await refreshAdminUsers();
-                    await loadState();
-                });
-            });
-            wrap.querySelectorAll("[data-adm-vip]").forEach((btn) => {
-                btn.addEventListener("click", async () => {
-                    await fetch("/api/admin/vip", {
-                        method: "POST",
-                        headers: { "Content-Type": "application/json", Authorization: "Bearer " + state.token },
-                        body: JSON.stringify({ username: btn.getAttribute("data-adm-vip"), days: 7 })
-                    });
-                    await refreshAdminUsers();
-                    await loadState();
-                });
+            keys.forEach(k => {
+                const info = db.vipKeys[k];
+                box.innerHTML += \`
+                    <div class="user-row-item">
+                        <div>
+                            <b style="color:var(--primary);">\${k}</b><br>
+                            <span style="font-size:11.5px; color:var(--gray);">\${info.pkgName} (\${info.hours} giờ)</span>
+                        </div>
+                        <div style="display:flex; align-items:center; gap:8px;">
+                            <span style="font-size:11.5px; font-weight:700; color:\${info.used ? 'var(--danger)' : 'var(--success)'};">
+                                \${info.used ? 'Đã dùng (' + info.usedBy + ')' : 'Chưa dùng'}
+                            </span>
+                            <button class="btn btn-dark" style="padding:4px 9px; font-size:11px;" onclick="copyText('\${k}')">Copy</button>
+                        </div>
+                    </div>
+                \`;
             });
         }
 
-        document.getElementById("auth-submit-btn").addEventListener("click", handleAuth);
-        document.getElementById("auth-toggle").addEventListener("click", toggleAuth);
-        document.getElementById("open-menu-btn").addEventListener("click", toggleSidebar);
-        document.getElementById("sidebar-overlay").addEventListener("click", closeSidebar);
-        document.getElementById("nav-home").addEventListener("click", closeSidebar);
-        document.getElementById("nav-profile").addEventListener("click", () => { closeSidebar(); openModal("profile-modal"); });
-        document.getElementById("nav-vip").addEventListener("click", () => { closeSidebar(); openModal("vip-modal"); });
-        document.getElementById("nav-deposit").addEventListener("click", () => { closeSidebar(); openModal("deposit-modal"); });
-        document.getElementById("admin-menu-link").addEventListener("click", () => { closeSidebar(); openAdmin(); });
-        document.getElementById("nav-logout").addEventListener("click", logout);
+        function adminAdjustBalance(mode) {
+            const targetUser = document.getElementById('adm-target-user').value.trim();
+            const adminName = document.getElementById('adm-executor-name').value.trim() || currentUser;
+            const amount = parseInt(document.getElementById('adm-amount').value);
+            const reason = document.getElementById('adm-reason').value.trim() || (mode === 'add' ? "Admin cộng tiền" : "Admin trừ tiền");
 
-        document.getElementById("hdr-balance-btn").addEventListener("click", () => openModal("deposit-modal"));
-        document.getElementById("hdr-avatar-btn").addEventListener("click", () => openModal("profile-modal"));
-        document.getElementById("qa-vip").addEventListener("click", () => openModal("vip-modal"));
-        document.getElementById("qa-deposit").addEventListener("click", () => openModal("deposit-modal"));
-        document.getElementById("qa-profile").addEventListener("click", () => openModal("profile-modal"));
-        document.getElementById("admin-quick-card").addEventListener("click", openAdmin);
-        document.getElementById("pf-go-vip").addEventListener("click", () => { closeModal("profile-modal"); openModal("vip-modal"); });
-        document.getElementById("dep-amount").addEventListener("input", renderQr);
+            if (!targetUser || !db.users[targetUser]) return alert("Không tìm thấy tài khoản người dùng!");
+            if (!amount || amount <= 0) return alert("Số tiền không hợp lệ!");
 
-        document.getElementById("tab-tx").addEventListener("click", () => setPredMode("tx"));
-        document.getElementById("tab-md5").addEventListener("click", () => setPredMode("md5"));
-        document.getElementById("pred-refresh-btn").addEventListener("click", runPredict);
+            if (mode === 'add') {
+                db.users[targetUser].balance += amount;
+                addTransaction(targetUser, {
+                    direction: "IN",
+                    title: \`Admin \${adminName} cộng tiền\`,
+                    amount: amount,
+                    detail: \`Admin thực hiện: \${adminName}\\nLý do: \${reason}\`
+                });
+                alert(\`Đã CỘNG +\${amount.toLocaleString('vi-VN')}đ cho "\${targetUser}"!\`);
+            } else {
+                db.users[targetUser].balance = Math.max(0, db.users[targetUser].balance - amount);
+                addTransaction(targetUser, {
+                    direction: "OUT",
+                    title: \`Admin \${adminName} trừ tiền\`,
+                    amount: amount,
+                    detail: \`Admin thực hiện: \${adminName}\\nLý do: \${reason}\`
+                });
+                alert(\`Đã TRỪ -\${amount.toLocaleString('vi-VN')}đ của "\${targetUser}"!\`);
+            }
 
-        document.getElementById("atab-users").addEventListener("click", () => switchAdminTab("users"));
-        document.getElementById("atab-notice").addEventListener("click", () => switchAdminTab("notice"));
-        document.getElementById("save-notice-btn").addEventListener("click", async () => {
-            const notice = document.getElementById("adm-notice-input").value;
-            await fetch("/api/admin/notice", {
-                method: "POST",
-                headers: { "Content-Type": "application/json", Authorization: "Bearer " + state.token },
-                body: JSON.stringify({ notice })
+            saveDB();
+            renderAdminUserList();
+            showMainApp();
+        }
+
+        function adminToggleLock(shouldLock) {
+            const targetUser = document.getElementById('adm-lock-user').value.trim();
+            const reason = document.getElementById('adm-lock-reason').value.trim() || "Vi phạm quy định";
+
+            if (!targetUser || !db.users[targetUser]) return alert("Không tìm thấy tài khoản!");
+            if (targetUser === currentUser) return alert("Không thể tự khóa tài khoản đang đăng nhập!");
+
+            db.users[targetUser].locked = shouldLock;
+            db.users[targetUser].lockReason = shouldLock ? reason : "";
+            saveDB();
+            renderAdminUserList();
+            alert(shouldLock ? \`Đã KHÓA tài khoản "\${targetUser}"!\` : \`Đã MỞ KHÓA tài khoản "\${targetUser}"!\`);
+        }
+
+        function renderAdminUserList() {
+            const container = document.getElementById('admin-user-list');
+            container.innerHTML = '';
+            Object.keys(db.users).forEach(uname => {
+                const u = db.users[uname];
+                container.innerHTML += \`
+                    <div class="user-row-item">
+                        <div>
+                            <b>\${uname}</b> · <span style="color:var(--primary);">\${Number(u.balance || 0).toLocaleString('vi-VN')}đ</span><br>
+                            <span style="font-size:11px; color:var(--gray);">\${getUserVipLabel(u)}</span>
+                        </div>
+                        <div style="display:flex; align-items:center; gap:8px;">
+                            <span style="font-weight:700; color:\${u.locked ? 'var(--danger)' : 'var(--success)'};">
+                                \${u.locked ? 'Đã khóa' : 'Hoạt động'}
+                            </span>
+                            <button class="btn btn-dark" style="padding:4px 9px; font-size:11px;" onclick="quickSelectUser('\${uname}')">Chọn</button>
+                        </div>
+                    </div>
+                \`;
             });
-            await loadState();
-            alert("Đã lưu thông báo!");
-        });
+        }
 
-        document.querySelectorAll("[data-open-game]").forEach((btn) => {
-            btn.addEventListener("click", () => openPredict(btn.getAttribute("data-open-game")));
-        });
-        document.querySelectorAll("[data-close-modal]").forEach((btn) => {
-            btn.addEventListener("click", () => closeModal(btn.getAttribute("data-close-modal")));
-        });
-        document.querySelectorAll("[data-buy-vip]").forEach((btn) => {
-            btn.addEventListener("click", () => {
-                const [pkg, price, label] = btn.getAttribute("data-buy-vip").split("|");
-                buyVip(pkg, Number(price), label);
+        function quickSelectUser(uname) {
+            document.getElementById('adm-target-user').value = uname;
+            document.getElementById('adm-lock-user').value = uname;
+        }
+
+        function adminCreateGiftcode() {
+            const code = document.getElementById('adm-new-code').value.trim().toUpperCase();
+            const val = parseInt(document.getElementById('adm-code-value').value);
+            if (!code || !val || val <= 0) return alert("Vui lòng nhập mã Giftcode và giá trị hợp lệ!");
+            db.giftcodes[code] = { amount: val, usedBy: [] };
+            saveDB();
+            renderAdminGiftList();
+            alert(\`Đã tạo Giftcode \${code} trị giá \${val.toLocaleString('vi-VN')}đ!\`);
+        }
+
+        function renderAdminGiftList() {
+            const container = document.getElementById('admin-gift-list');
+            container.innerHTML = '';
+            Object.keys(db.giftcodes).forEach(c => {
+                const g = db.giftcodes[c];
+                container.innerHTML += \`
+                    <div class="user-row-item">
+                        <div><b>\${c}</b> — Thưởng: <span style="color:var(--success);">\${Number(g.amount || 0).toLocaleString('vi-VN')}đ</span></div>
+                        <div style="font-size:12px; color:var(--gray);">Đã dùng: \${(g.usedBy || []).length} lượt</div>
+                    </div>
+                \`;
             });
-        });
-        document.getElementById("music-btn").addEventListener("click", () => {
-            const audio = document.getElementById("bg-music");
-            const btn = document.getElementById("music-btn");
-            if (audio.paused) { audio.play().catch(() => {}); btn.classList.add("playing"); }
-            else { audio.pause(); btn.classList.remove("playing"); }
-        });
-
-        if (state.token) loadState();
+        }
     </script>
 </body>
 </html>`;
 
-async function sha256(str) {
-  const buf = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(str));
-  return Array.from(new Uint8Array(buf)).map((b) => b.toString(16).padStart(2, "0")).join("");
-}
+const DEFAULT_CONFIG = {
+  notice: "Chào mừng đến với ZEUSS SHOP!\nMua Key VIP để mở khóa hệ thống dự đoán AI BET VIP & LC79 theo thời gian thực.\nHỗ trợ Telegram: @cskhzeuss9",
+  maint_betvip: false,
+  maint_lc79: false,
+  top_nap: [
+    { name: "Hoang Minh", amount: 5000000 },
+    { name: "Quoc Bao", amount: 3000000 },
+    { name: "Thanh Tung", amount: 1500000 }
+  ]
+};
 
-function getBearerToken(request) {
-  const auth = request.headers.get("Authorization") || "";
-  return auth.startsWith("Bearer ") ? auth.slice(7).trim() : "";
-}
-
-async function getSessionUser(request, env) {
-  const token = getBearerToken(request);
-  if (!token || !env.ZEUSS_KV) return null;
-  const username = await env.ZEUSS_KV.get("session:" + token);
-  if (!username) return null;
-  const raw = await env.ZEUSS_KV.get("user:" + username);
-  if (!raw) return null;
-  return JSON.parse(raw);
-}
-
-async function listAllUsers(env) {
+async function loadAllStore(env) {
+  if (!env.ZEUSS_KV) {
+    return { users: {}, vipKeys: {}, giftcodes: { ZEUSS2026: { amount: 20000, usedBy: [] } }, config: DEFAULT_CONFIG };
+  }
+  const users = {};
   const list = await env.ZEUSS_KV.list({ prefix: "user:" });
-  const users = [];
-  for (const key of list.keys) {
-    const raw = await env.ZEUSS_KV.get(key.name);
+  for (const k of list.keys) {
+    const raw = await env.ZEUSS_KV.get(k.name);
     if (raw) {
       const u = JSON.parse(raw);
-      users.push({
-        username: u.username,
-        balance: Number(u.balance || 0),
-        deposited: Number(u.deposited || 0),
-        vipUntil: u.vipUntil || 0,
-        isAdmin: Boolean(u.isAdmin)
-      });
+      users[u.username] = u;
     }
   }
-  return users;
+  const vipKeys = JSON.parse((await env.ZEUSS_KV.get("store:vipKeys")) || "{}");
+  const giftcodes = JSON.parse((await env.ZEUSS_KV.get("store:giftcodes")) || JSON.stringify({ ZEUSS2026: { amount: 20000, usedBy: [] } }));
+  const config = JSON.parse((await env.ZEUSS_KV.get("store:config")) || JSON.stringify(DEFAULT_CONFIG));
+  return { users, vipKeys, giftcodes, config };
+}
+
+async function saveStoreState(env, { username, user, vipKeys, giftcodes, config }) {
+  if (!env.ZEUSS_KV) return;
+  if (username && user) {
+    await env.ZEUSS_KV.put("user:" + username, JSON.stringify(user));
+  }
+  if (vipKeys) await env.ZEUSS_KV.put("store:vipKeys", JSON.stringify(vipKeys));
+  if (giftcodes) await env.ZEUSS_KV.put("store:giftcodes", JSON.stringify(giftcodes));
+  if (config) await env.ZEUSS_KV.put("store:config", JSON.stringify(config));
 }
 
 export default {
@@ -861,160 +2061,134 @@ export default {
       });
     }
 
-    if (!env.ZEUSS_KV) {
-      return Response.json({ ok: false, error: "Chưa gắn KV binding ZEUSS_KV" }, { status: 500 });
-    }
-
     if (url.pathname === "/api/auth" && request.method === "POST") {
-      const body = await request.json();
-      const action = body.action === "register" ? "register" : "login";
-      const username = String(body.username || "").trim().toLowerCase();
-      const password = String(body.password || "");
-      if (!username || !password) {
-        return Response.json({ ok: false, error: "Thiếu tài khoản hoặc mật khẩu" }, { status: 400 });
-      }
+      try {
+        const body = await request.json();
+        const action = body.action === "register" ? "register" : "login";
+        const username = String(body.username || "").trim();
+        const password = String(body.password || "");
+        if (!username || !password) {
+          return Response.json({ ok: false, error: "Thiếu tài khoản hoặc mật khẩu" }, { status: 400 });
+        }
 
-      const key = "user:" + username;
-      const existingRaw = await env.ZEUSS_KV.get(key);
-      const passHash = await sha256(password);
-      const allUsers = await listAllUsers(env);
+        const store = await loadAllStore(env);
+        const existing = store.users[username];
 
-      if (action === "register") {
-        if (existingRaw) return Response.json({ ok: false, error: "Tài khoản đã tồn tại" }, { status: 409 });
-        const userObj = {
-          username,
-          passHash,
-          phone: String(body.phone || ""),
-          email: String(body.email || ""),
-          balance: 0,
-          deposited: 0,
-          vipUntil: 0,
-          isAdmin: allUsers.length === 0
-        };
-        await env.ZEUSS_KV.put(key, JSON.stringify(userObj));
-        const token = crypto.randomUUID();
-        await env.ZEUSS_KV.put("session:" + token, username);
-        return Response.json({ ok: true, token, username });
-      }
+        if (action === "register") {
+          if (existing) {
+            return Response.json({ ok: false, error: "Tên tài khoản đã tồn tại!" }, { status: 409 });
+          }
+          const isFirstUser = Object.keys(store.users).length === 0;
+          const newUser = {
+            username,
+            password,
+            phone: String(body.phone || ""),
+            email: String(body.email || ""),
+            balance: isFirstUser ? 99999999 : 0,
+            role: isFirstUser ? "admin" : "user",
+            locked: false,
+            lockReason: "",
+            vipPackage: isFirstUser ? "VIP Vĩnh Viễn (Admin)" : null,
+            vipExpiry: isFirstUser ? Date.now() + 3650 * 24 * 3600 * 1000 : 0,
+            transactions: [],
+            activityLogs: [{
+              time: new Date().toLocaleString("vi-VN"),
+              action: "Đăng ký tài khoản",
+              detail: `Tài khoản: ${username} | IP: ${body.ip || ""} | Thiết bị: ${body.device || ""}`
+            }]
+          };
+          await saveStoreState(env, {
+            username,
+            user: newUser,
+            vipKeys: store.vipKeys,
+            giftcodes: store.giftcodes,
+            config: store.config
+          });
+          return Response.json({ ok: true, user: newUser });
+        }
 
-      if (!existingRaw) return Response.json({ ok: false, error: "Tài khoản không tồn tại" }, { status: 404 });
-      const userObj = JSON.parse(existingRaw);
-      if (userObj.passHash !== passHash) return Response.json({ ok: false, error: "Sai mật khẩu" }, { status: 401 });
-      if (allUsers.length === 1 && !userObj.isAdmin) {
-        userObj.isAdmin = true;
-        await env.ZEUSS_KV.put(key, JSON.stringify(userObj));
+        if (!existing || existing.password !== password) {
+          return Response.json({ ok: false, error: "Sai tài khoản hoặc mật khẩu!" }, { status: 401 });
+        }
+        if (existing.locked) {
+          return Response.json({ ok: false, error: `Tài khoản bị khóa: ${existing.lockReason || "Liên hệ Admin"}` }, { status: 403 });
+        }
+        existing.activityLogs = existing.activityLogs || [];
+        existing.activityLogs.push({
+          time: new Date().toLocaleString("vi-VN"),
+          action: "Đăng nhập hệ thống",
+          detail: `IP: ${body.ip || ""} | Thiết bị: ${body.device || ""} | Mã thiết bị: ${body.deviceId || ""}`
+        });
+        await saveStoreState(env, { username, user: existing });
+        return Response.json({
+          ok: true,
+          user: existing,
+          vipKeys: store.vipKeys,
+          giftcodes: store.giftcodes,
+          config: store.config
+        });
+      } catch (err) {
+        return Response.json({ ok: false, error: String(err) }, { status: 500 });
       }
-      const token = crypto.randomUUID();
-      await env.ZEUSS_KV.put("session:" + token, username);
-      return Response.json({ ok: true, token, username });
     }
-
-    const user = await getSessionUser(request, env);
 
     if (url.pathname === "/api/state") {
-      if (!user) return Response.json({ ok: false, error: "Chưa đăng nhập" }, { status: 401 });
-      const notice = (await env.ZEUSS_KV.get("shop:notice")) || "Hệ thống phân tích cầu Tài Xỉu & MD5 thời gian thực";
-      const users = await listAllUsers(env);
-      const topUsers = users.sort((a, b) => b.deposited - a.deposited).slice(0, 6);
+      const username = String(url.searchParams.get("username") || "").trim();
+      const store = await loadAllStore(env);
+      const user = username ? store.users[username] : null;
+      if (!user) return Response.json({ ok: false, error: "Not found" }, { status: 404 });
       return Response.json({
         ok: true,
-        user: {
-          username: user.username,
-          balance: Number(user.balance || 0),
-          deposited: Number(user.deposited || 0),
-          vipUntil: user.vipUntil || 0,
-          isAdmin: Boolean(user.isAdmin)
-        },
-        notice,
-        topUsers
+        user,
+        vipKeys: store.vipKeys,
+        giftcodes: store.giftcodes,
+        config: store.config
       });
     }
 
-    if (url.pathname === "/api/vip/buy" && request.method === "POST") {
-      if (!user) return Response.json({ ok: false, error: "Chưa đăng nhập" }, { status: 401 });
+    if (url.pathname === "/api/sync" && request.method === "POST") {
       const body = await request.json();
-      const price = Number(body.price || 0);
-      const pkg = String(body.pkg || "1d");
-      if (price <= 0) return Response.json({ ok: false, error: "Gói không hợp lệ" }, { status: 400 });
-      if (Number(user.balance || 0) < price) return Response.json({ ok: false, error: "Số dư không đủ, vui lòng nạp thêm" }, { status: 400 });
+      await saveStoreState(env, body);
+      return Response.json({ ok: true });
+    }
 
-      user.balance = Number(user.balance || 0) - price;
-      const now = Date.now();
-      const base = user.vipUntil && user.vipUntil > now ? user.vipUntil : now;
-      if (pkg === "forever") user.vipUntil = -1;
-      else if (pkg === "30d") user.vipUntil = base + 30 * 86400000;
-      else if (pkg === "7d") user.vipUntil = base + 7 * 86400000;
-      else user.vipUntil = base + 86400000;
-
-      await env.ZEUSS_KV.put("user:" + user.username, JSON.stringify(user));
-      return Response.json({ ok: true, vipUntil: user.vipUntil, balance: user.balance });
+    if (url.pathname === "/api/admin/all") {
+      const store = await loadAllStore(env);
+      return Response.json({ ok: true, ...store });
     }
 
     if (url.pathname === "/api/predict") {
-      if (!user) return Response.json({ ok: false, error: "Chưa đăng nhập" }, { status: 401 });
-      const isVip = Boolean(user.isAdmin) || user.vipUntil === -1 || (Number(user.vipUntil || 0) > Date.now());
-      if (!isVip) return Response.json({ ok: false, error: "Bạn cần mua gói VIP để xem dự đoán" }, { status: 403 });
-
       const game = (url.searchParams.get("game") || "betvip").toLowerCase();
       const mode = (url.searchParams.get("mode") || "tx").toLowerCase();
-      const mapUrl = {
+
+      const envMap = {
         "betvip:tx": env.BETVIP_TX_URL,
         "betvip:md5": env.BETVIP_MD5_URL,
         "lc79:tx": env.LC79_TX_URL,
         "lc79:md5": env.LC79_MD5_URL
       };
-      const target = mapUrl[game + ":" + mode];
-      if (!target) return Response.json({ ok: false, error: "Chưa cấu hình URL API cho mục này" }, { status: 400 });
+
+      const targetUrl = envMap[`${game}:${mode}`];
+      if (!targetUrl) {
+        return Response.json({ ok: false, error: `Chưa cấu hình biến môi trường cho ${game.toUpperCase()} ${mode.toUpperCase()}` }, { status: 400 });
+      }
 
       try {
-        const up = await fetch(target, { headers: { Accept: "application/json, text/plain, */*" } });
-        const txt = await up.text();
+        const sep = targetUrl.includes("?") ? "&" : "?";
+        const up = await fetch(`${targetUrl}${sep}_t=${Date.now()}`, {
+          headers: { Accept: "application/json, text/plain, */*" }
+        });
+        const rawText = await up.text();
         let parsed = null;
-        try { parsed = JSON.parse(txt); } catch { parsed = { prediction: txt }; }
+        try {
+          parsed = JSON.parse(rawText);
+        } catch {
+          parsed = { prediction: rawText.trim() };
+        }
         return Response.json({ ok: true, data: parsed });
       } catch (err) {
-        return Response.json({ ok: false, error: "Không lấy được dữ liệu từ API", detail: String(err) }, { status: 502 });
+        return Response.json({ ok: false, error: "Không gọi được API dự đoán", detail: String(err) }, { status: 502 });
       }
-    }
-
-    if (url.pathname === "/api/admin/users") {
-      if (!user || !user.isAdmin) return Response.json({ ok: false, error: "Forbidden" }, { status: 403 });
-      return Response.json({ ok: true, users: await listAllUsers(env) });
-    }
-
-    if (url.pathname === "/api/admin/balance" && request.method === "POST") {
-      if (!user || !user.isAdmin) return Response.json({ ok: false, error: "Forbidden" }, { status: 403 });
-      const body = await request.json();
-      const targetName = String(body.username || "").trim().toLowerCase();
-      const addAmt = Number(body.amount || 0);
-      const raw = await env.ZEUSS_KV.get("user:" + targetName);
-      if (!raw) return Response.json({ ok: false, error: "Không tìm thấy user" }, { status: 404 });
-      const targetUser = JSON.parse(raw);
-      targetUser.balance = Number(targetUser.balance || 0) + addAmt;
-      if (addAmt > 0) targetUser.deposited = Number(targetUser.deposited || 0) + addAmt;
-      await env.ZEUSS_KV.put("user:" + targetName, JSON.stringify(targetUser));
-      return Response.json({ ok: true, user: targetUser });
-    }
-
-    if (url.pathname === "/api/admin/vip" && request.method === "POST") {
-      if (!user || !user.isAdmin) return Response.json({ ok: false, error: "Forbidden" }, { status: 403 });
-      const body = await request.json();
-      const targetName = String(body.username || "").trim().toLowerCase();
-      const days = Number(body.days || 7);
-      const raw = await env.ZEUSS_KV.get("user:" + targetName);
-      if (!raw) return Response.json({ ok: false, error: "Không tìm thấy user" }, { status: 404 });
-      const targetUser = JSON.parse(raw);
-      const base = targetUser.vipUntil && targetUser.vipUntil > Date.now() ? targetUser.vipUntil : Date.now();
-      targetUser.vipUntil = base + days * 86400000;
-      await env.ZEUSS_KV.put("user:" + targetName, JSON.stringify(targetUser));
-      return Response.json({ ok: true, vipUntil: targetUser.vipUntil });
-    }
-
-    if (url.pathname === "/api/admin/notice" && request.method === "POST") {
-      if (!user || !user.isAdmin) return Response.json({ ok: false, error: "Forbidden" }, { status: 403 });
-      const body = await request.json();
-      await env.ZEUSS_KV.put("shop:notice", String(body.notice || ""));
-      return Response.json({ ok: true });
     }
 
     return new Response("Not Found", { status: 404 });
