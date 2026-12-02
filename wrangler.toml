@@ -4,7 +4,7 @@ compatibility_date = "2026-12-02"
 
 [[kv_namespaces]]
 binding = "ZEUSS_KV"
-id = "21d6a3dc29084094abf97f470a61acbe"
+id = "cfcc1efb1d0842f7b11dc515242f94fd"
 
 [vars]
 BETVIP_TX_URL = "https://betvip-api-txhu.adamzeus28.workers.dev"
