@@ -1,5 +1,5 @@
-name = "zeuss-shop"
-main = "worker_2.js"
+name = "congnghezeuss9"
+main = "worker.js"
 compatibility_date = "2026-12-02"
 
 [[kv_namespaces]]
