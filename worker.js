@@ -1493,7 +1493,7 @@ const HTML_PAGE = `<!DOCTYPE html>
                 statusEl.style.color = "var(--success)";
                 statusEl.innerText = "● Đã đồng bộ API";
 
-                var sessionVal = data.phien_tiep_theo ?? data.phien ?? data.session ?? data.id ?? data.phien_sau ?? "";
+                var sessionVal = data.phien_tiep_theo || data.phien || data.session || data.id || data.phien_sau || "";
                 var rawPred = String(data.du_doan || data.prediction || data.predict || data.ket_qua_du_doan || data.chot || data.result || "").trim();
                 var upperPred = rawPred.toUpperCase();
 
